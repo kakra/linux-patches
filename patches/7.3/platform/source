@@ -1,5 +1,5 @@
 branch=rebase-7.3/platform
-base=v7.3.5
-head=a937f9876cf8df9829c105ea9168ef8c9910cfba
-date=2026-11-19
+base=v7.3.6
+head=505bc6068527395bc6b0bd8710d4038091cdfd01
+date=2026-11-24
 pr=48
