@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Fri, 27 Nov 2026 03:17:15 +0100
+Subject: [PATCH] bcache: make bch_journal_wq WQ_UNBOUND
+
+journal_write() runs from bch_journal_wq, a per-CPU workqueue. Every
+cache insert adds a journal entry, so under read-heavy load with many
+cache misses the journal is written often. When the journal is full,
+the same work item also reclaims journal space and flushes btree
+nodes through btree_flush_write(), which can take a while on the CPU
+that queued it, e.g. one running an interactive or game thread.
+
+The work has no per-CPU state: journal writes of a cache set go
+through its single journal.io closure under journal.lock. Make the
+workqueue unbound like the bcache and bch_btree_io workqueues, so the
+scheduler can place it on an idle CPU.
+
+Assisted-by: Claude
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ drivers/md/bcache/super.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
+index d845235d64c8..8d143d7dc15e 100644
+--- a/drivers/md/bcache/super.c
++++ b/drivers/md/bcache/super.c
+@@ -2936,7 +2936,7 @@ static int __init bcache_init(void)
+ 		goto err;
+ 
+ 	bch_journal_wq = alloc_workqueue("bch_journal",
+-					 WQ_MEM_RECLAIM | WQ_PERCPU, 0);
++					 WQ_MEM_RECLAIM | WQ_UNBOUND, 0);
+ 	if (!bch_journal_wq)
+ 		goto err;
+ 

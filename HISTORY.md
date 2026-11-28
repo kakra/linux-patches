@@ -8,7 +8,7 @@ was tracked.
 
 | Series | Branch | Base | Patches | Last change | Pull request |
 |---|---|---|---|---|---|
-| [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 4 | 2026-11-06 | [#46][pr-46], 2026-11-07 to open |
+| [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 6 | 2026-11-28 | [#46][pr-46], 2026-11-07 to open |
 | [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3` | 18 | 2026-11-07 | [#47][pr-47], 2026-11-07 to open |
 | [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 15 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
 | [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.6` | 28 | 2026-11-24 | [#48][pr-48], 2026-11-07 to open |
@@ -54,6 +54,10 @@ repository (`tools/ci-build.sh`, GitHub workflow).
   swap-in of a large ThinLTO link crawl.
 - `btrfs`, `bcache`: the 6.18 series rebased onto 7.3; the btrfs build
   workflow commit moved into this repository.
+- `bcache`: the `bch_btree_io` and `bch_journal` workqueues are now
+  `WQ_UNBOUND` as well, like the `bcache` workqueue before;
+  `btree_node_write_work` hogged a CPU for more than 10 ms during games
+  and backups.
 - `cltweaks`, `memory`, `pf-ksm` are given up as series; their patches
   that stay moved to `platform` and `gaming`.
 

@@ -13,7 +13,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 79 insertions(+)
 
 diff --git a/Documentation/admin-guide/bcache.rst b/Documentation/admin-guide/bcache.rst
-index 325816edbdabb..a320626557c5f 100644
+index 325816edbdab..a320626557c5 100644
 --- a/Documentation/admin-guide/bcache.rst
 +++ b/Documentation/admin-guide/bcache.rst
 @@ -146,6 +146,85 @@ the backing devices to passthrough mode.

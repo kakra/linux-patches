@@ -41,7 +41,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  5 files changed, 103 insertions(+)
 
 diff --git a/drivers/md/bcache/bcache.h b/drivers/md/bcache/bcache.h
-index ec9ff97150812..1e9508f420669 100644
+index ec9ff9715081..1e9508f42066 100644
 --- a/drivers/md/bcache/bcache.h
 +++ b/drivers/md/bcache/bcache.h
 @@ -407,6 +407,9 @@ struct cached_dev {
@@ -55,7 +55,7 @@ index ec9ff97150812..1e9508f420669 100644
  
  enum alloc_reserve {
 diff --git a/drivers/md/bcache/request.c b/drivers/md/bcache/request.c
-index 3fa3b13a410f4..1348c417034e8 100644
+index 3fa3b13a410f..1348c417034e 100644
 --- a/drivers/md/bcache/request.c
 +++ b/drivers/md/bcache/request.c
 @@ -367,6 +367,7 @@ static bool check_should_bypass(struct cached_dev *dc, struct bio *bio)
@@ -83,7 +83,7 @@ index 3fa3b13a410f4..1348c417034e8 100644
  	    bio_sectors(bio) & (c->cache->sb.block_size - 1)) {
  		pr_debug("skipping unaligned io\n");
 diff --git a/drivers/md/bcache/sysfs.c b/drivers/md/bcache/sysfs.c
-index cfac56caa8047..b940a8e7dc362 100644
+index cfac56caa804..b940a8e7dc36 100644
 --- a/drivers/md/bcache/sysfs.c
 +++ b/drivers/md/bcache/sysfs.c
 @@ -151,6 +151,9 @@ rw_attribute(idle_max_writeback_rate);
@@ -192,7 +192,7 @@ index cfac56caa8047..b940a8e7dc362 100644
  };
  ATTRIBUTE_GROUPS(bch_cached_dev);
 diff --git a/drivers/md/bcache/writeback.c b/drivers/md/bcache/writeback.c
-index 4b237074f453e..545b35cbb95bc 100644
+index 4b237074f453..545b35cbb95b 100644
 --- a/drivers/md/bcache/writeback.c
 +++ b/drivers/md/bcache/writeback.c
 @@ -1067,6 +1067,16 @@ void bch_cached_dev_writeback_init(struct cached_dev *dc)
@@ -213,7 +213,7 @@ index 4b237074f453e..545b35cbb95bc 100644
  	WARN_ON(test_and_clear_bit(BCACHE_DEV_WB_RUNNING, &dc->disk.flags));
  	INIT_DELAYED_WORK(&dc->writeback_rate_update, update_writeback_rate);
 diff --git a/drivers/md/bcache/writeback.h b/drivers/md/bcache/writeback.h
-index 31df716951f66..7710eeae19f36 100644
+index 31df716951f6..7710eeae19f3 100644
 --- a/drivers/md/bcache/writeback.h
 +++ b/drivers/md/bcache/writeback.h
 @@ -103,6 +103,7 @@ static inline bool should_writeback(struct cached_dev *dc, struct bio *bio,

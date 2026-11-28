@@ -17,7 +17,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index 97d9adb0bf96b..d845235d64c89 100644
+index 97d9adb0bf96..d845235d64c8 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
 @@ -2918,7 +2918,7 @@ static int __init bcache_init(void)

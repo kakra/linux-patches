@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Fri, 27 Nov 2026 03:14:17 +0100
+Subject: [PATCH] bcache: make btree_io_wq WQ_UNBOUND
+
+btree_node_write_work() runs from bch_btree_io, a per-CPU workqueue.
+Under read-heavy load with many cache misses, e.g. a game streaming
+assets, cache inserts dirty a lot of btree nodes, and the delayed
+writes sort and write them out on the CPU that queued the work. The
+workqueue code reports this:
+
+> workqueue: btree_node_write_work hogged CPU for >10000us 19 times, consider switching to WQ_UNBOUND
+
+On a desktop this steals more than 10 ms at a time from whatever
+interactive thread runs on that CPU. The work has no per-CPU state:
+each item is a delayed work of one btree node, serialized by the
+node's write_lock. Make the workqueue unbound so the scheduler can
+place it on an idle CPU, as was done for the bcache workqueue.
+
+Assisted-by: Claude
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ drivers/md/bcache/btree.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/md/bcache/btree.c b/drivers/md/bcache/btree.c
+index 27a129d47d0a..c7487dd3b274 100644
+--- a/drivers/md/bcache/btree.c
++++ b/drivers/md/bcache/btree.c
+@@ -2823,7 +2823,7 @@ void bch_btree_exit(void)
+ int __init bch_btree_init(void)
+ {
+ 	btree_io_wq = alloc_workqueue("bch_btree_io",
+-				      WQ_MEM_RECLAIM | WQ_PERCPU, 0);
++				      WQ_MEM_RECLAIM | WQ_UNBOUND, 0);
+ 	if (!btree_io_wq)
+ 		return -ENOMEM;
+ 
