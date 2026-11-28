@@ -39,10 +39,10 @@ index 177f964d4d36..a5c13383b975 100644
  
  #ifdef CONFIG_SYSCTL
 diff --git a/init/Kconfig b/init/Kconfig
-index e57516c04243..676f5eaf2651 100644
+index 74e99eff7be2..36397e153637 100644
 --- a/init/Kconfig
 +++ b/init/Kconfig
-@@ -252,6 +252,10 @@ config ZEN_INTERACTIVE
+@@ -251,6 +251,10 @@ config ZEN_INTERACTIVE
  	    Ondemand default up threshold..:  80    ->  55
  	    Ondemand micro up threshold....:  95    ->  60
  

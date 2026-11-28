@@ -1,5 +1,5 @@
 branch=rebase-7.3/gaming-patches
 base=v7.3.5
-head=3dce41d171f36a7ddcf94fa0f9adccd60b2bd89c
-date=2026-11-19
+head=ae89cd193da35efa414aa1c36ac42200dbd1bd88
+date=2026-11-28
 pr=49
