@@ -31,7 +31,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  2 files changed, 40 insertions(+), 1 deletion(-)
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 7ca49c6d25eb..f390e54987b0 100644
+index af7d52207099..1c4f81b4acc3 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
 @@ -1488,6 +1488,21 @@ static inline bool tcp_skb_sent_after(u64 t1, u64 t2, u32 seq1, u32 seq2)

@@ -27,7 +27,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 26 insertions(+)
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index bf95c54af193..fed26918df54 100644
+index 6ee589ec949f..78599010f60b 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
 @@ -1149,6 +1149,10 @@ struct tcp_skb_cb {
@@ -50,10 +50,10 @@ index bf95c54af193..fed26918df54 100644
  	s32  delivered_ce;	/* number of packets delivered w/ CE marks*/
  	long interval_us;	/* time for tp->delivered to incr "delivered" */
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 459037a3481e..cfbc222f0ebb 100644
+index fc2f142270d5..1b3f250237d3 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -1824,6 +1824,7 @@ static void tcp_rate_skb_delivered(struct sock *sk, struct sk_buff *skb,
+@@ -1825,6 +1825,7 @@ static void tcp_rate_skb_delivered(struct sock *sk, struct sk_buff *skb,
  		rs->prior_mstamp     = scb->tx.delivered_mstamp;
  		rs->is_app_limited   = scb->tx.is_app_limited;
  		rs->is_retrans	     = scb->sacked & TCPCB_RETRANS;

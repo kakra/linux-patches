@@ -74,7 +74,7 @@ index d033f600f48c..059088bb370e 100644
  {
  	wq_entry->flags = flags;
 diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
-index 71b0c344579f..3fb706879600 100644
+index ca3057192e6d..5e26a1b87759 100644
 --- a/net/ipv4/inet_connection_sock.c
 +++ b/net/ipv4/inet_connection_sock.c
 @@ -621,7 +621,7 @@ static int inet_csk_wait_for_connect(struct sock *sk, long timeo)
