@@ -11,9 +11,9 @@ was tracked.
 | [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 6 | 2026-11-28 | [#46][pr-46], 2026-11-07 to open |
 | [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3` | 18 | 2026-11-07 | [#47][pr-47], 2026-11-07 to open |
 | [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 15 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
-| [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.6` | 28 | 2026-11-24 | [#48][pr-48], 2026-11-07 to open |
+| [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.7` | 28 | 2026-12-02 | [#48][pr-48], 2026-11-07 to open |
 
-Base: `base-7.3` at `v7.3.6`, pinned as `base/`.
+Base: `base-7.3` at `v7.3.7`, pinned as `base/`.
 
 7.3 is expected to be the next long term kernel. The series are cut anew
 so that each applies alone and together with any other
@@ -38,6 +38,9 @@ repository (`tools/ci-build.sh`, GitHub workflow).
   needed an arena page while free memory sat at the min watermark.
   Rebased onto 7.3.6, which contains these four commits; the backport
   is dropped from the series.
+  Rebased onto 7.3.7, where "tcp: rate limit receive queue collapsing"
+  changed the context of the `fast_ack_mode` patch in
+  `tcp_disconnect()`.
 - `gaming`: cut anew. ZEN INTERACTIVE from `v7.2.15-zen1` with the new
   split lock default, ADIOS 3.3.0r2 and le9uo 1.15 fetched anew from
   upstream (le9uo came from `memory`). Dropped: BORE, the
