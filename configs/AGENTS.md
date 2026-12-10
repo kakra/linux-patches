@@ -16,7 +16,7 @@ Kconfig fragments for the test builds of `tools/ci-build.sh`.
 - Only `CONFIG_<x>=y` lines; `ci-build.sh` fails when one of them is not
   set after `olddefconfig`, so every dependency must be listed.
 - A comment explains each option that is only there to satisfy a
-  dependency of the series (e.g. `SYSCTL` for le9uo).
+  dependency of the series.
 
 ## Work Guidance
 
