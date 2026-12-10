@@ -4,3 +4,4 @@
 0004-bcache-make-bcache-workqueue-WQ_UNBOUND.patch
 0005-bcache-make-btree_io_wq-WQ_UNBOUND.patch
 0006-bcache-make-bch_journal_wq-WQ_UNBOUND.patch
+0007-bcache-allocate-btree-node-buffers-as-reclaimable.patch

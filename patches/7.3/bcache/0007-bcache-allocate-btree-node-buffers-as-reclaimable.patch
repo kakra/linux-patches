@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Thu, 10 Dec 2026 21:31:21 +0100
+Subject: [PATCH] bcache: allocate btree node buffers as reclaimable
+
+The btree node cache is trimmed by the bcache shrinker, which frees the
+node buffers through mca_data_free(), but the buffers are allocated
+without a mobility hint. They are higher-order allocations made from
+workqueue context with GFP_NOIO, so they end up in unmovable pageblocks
+or steal movable ones, and fragment memory over time on systems with
+large caches.
+
+Mark them __GFP_RECLAIMABLE so the page allocator groups them with other
+shrinkable memory. struct btree itself is never freed and stays
+unmovable.
+
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ drivers/md/bcache/btree.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/md/bcache/btree.c b/drivers/md/bcache/btree.c
+index c7487dd3b274..54fd8794c88a 100644
+--- a/drivers/md/bcache/btree.c
++++ b/drivers/md/bcache/btree.c
+@@ -551,7 +551,7 @@ static void mca_data_alloc(struct btree *b, struct bkey *k, gfp_t gfp)
+ 				  max_t(unsigned int,
+ 					ilog2(b->c->btree_pages),
+ 					btree_order(k)),
+-				  gfp)) {
++				  gfp | __GFP_RECLAIMABLE)) {
+ 		b->c->btree_cache_used++;
+ 		list_move(&b->list, &b->c->btree_cache);
+ 	} else {
