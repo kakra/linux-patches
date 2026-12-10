@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mark Rose <markrose@markrose.ca>
+Date: Wed, 9 Dec 2026 19:02:17 -0600
+Subject: [PATCH] btrfs: refuse devinfo type updates for devices without a
+ device item
+
+Writing /sys/fs/btrfs/<fsid>/devinfo/<devid>/type calls
+btrfs_update_device(), which returns -ENOENT when the device has no
+item in the chunk tree. The store handler aborts the transaction on any
+error, so the filesystem is forced read-only.
+
+This is easy to hit: during a device replace, the target appears as
+devinfo/0 without a device item, and the Kconfig help suggests
+re-applying the allocation hint after a replace. Writing to
+devinfo/0/type while the replace runs aborts the transaction with
+-ENOENT and leaves the filesystem read-only with the replace stopped:
+
+  WARNING: fs/btrfs/sysfs.c:2183 at btrfs_devinfo_type_store+0x1b5/0x1c0
+  BTRFS: error (device loop0 state A) in btrfs_devinfo_type_store:2183: errno=-2 No such entry
+
+Return -EBUSY for the replace target and for devices not (or no longer)
+in the filesystem metadata, and do not abort the transaction when the
+device item is missing, since nothing has been modified at that point.
+
+Fixes: 8992c14f1cd5 ("btrfs: change the DEV_ITEM 'type' field via sysfs")
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/sysfs.c | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
+index fb8282adcbce..5afe0d716b27 100644
+--- a/fs/btrfs/sysfs.c
++++ b/fs/btrfs/sysfs.c
+@@ -2170,6 +2170,17 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+ 	if (!btrfs_dev_allocation_hint_valid(type))
+ 		return -EINVAL;
+ 
++	/*
++	 * Only devices with a device item in the chunk tree can be updated. A
++	 * dev-replace target (devid 0) has none until the replace finishes, and a
++	 * device being added or removed may not have one yet or any more.
++	 * btrfs_update_device() would fail with -ENOENT for those.
++	 */
++	if (device->devid == BTRFS_DEV_REPLACE_DEVID ||
++	    test_bit(BTRFS_DEV_STATE_REPLACE_TGT, &device->dev_state) ||
++	    !test_bit(BTRFS_DEV_STATE_IN_FS_METADATA, &device->dev_state))
++		return -EBUSY;
++
+ 	trans = btrfs_start_transaction(root, 1);
+ 	if (IS_ERR(trans))
+ 		return PTR_ERR(trans);
+@@ -2180,7 +2191,13 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+ 	ret = btrfs_update_device(trans, device);
+ 
+ 	if (ret < 0) {
+-		btrfs_abort_transaction(trans, ret);
++		/*
++		 * -ENOENT means the device item is gone (the device is being
++		 * removed); nothing was modified, so there is no reason to
++		 * abort the transaction and force the filesystem read-only.
++		 */
++		if (ret != -ENOENT)
++			btrfs_abort_transaction(trans, ret);
+ 		btrfs_end_transaction(trans);
+ 		goto abort;
+ 	}

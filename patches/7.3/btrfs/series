@@ -16,3 +16,6 @@
 0016-btrfs-scale-adaptive-queue-guard-with-latency.patch
 0017-btrfs-count-unstable-read-health-snapshots.patch
 0018-btrfs-honor-allocator-hints-for-fixed-width-mirrors.patch
+0019-btrfs-refuse-devinfo-type-updates-for-devices-withou.patch
+0020-btrfs-make-devinfo-type-updates-an-exclusive-operati.patch
+0021-btrfs-fix-divide-by-zero-in-the-round-robin-read-pol.patch

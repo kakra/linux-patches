@@ -43,7 +43,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 13 insertions(+)
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 14bea7d037c3d..291dc31ff306b 100644
+index 14bea7d037c3..291dc31ff306 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -6030,6 +6030,19 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,

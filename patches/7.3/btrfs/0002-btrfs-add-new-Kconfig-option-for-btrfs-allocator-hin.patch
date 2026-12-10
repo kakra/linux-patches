@@ -9,7 +9,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 39 insertions(+)
 
 diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
-index 4b10d78ed99b1..0449cac7695e4 100644
+index 4b10d78ed99b..0449cac7695e 100644
 --- a/fs/btrfs/Kconfig
 +++ b/fs/btrfs/Kconfig
 @@ -82,6 +82,45 @@ config BTRFS_ASSERT

@@ -18,7 +18,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  6 files changed, 43 insertions(+), 28 deletions(-)
 
 diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
-index 104ce11309b19..e2c187b2e8a0a 100644
+index 104ce11309b1..e2c187b2e8a0 100644
 --- a/fs/btrfs/Kconfig
 +++ b/fs/btrfs/Kconfig
 @@ -148,6 +148,21 @@ config BTRFS_PER_DEVICE_IO_STATS
@@ -44,7 +44,7 @@ index 104ce11309b19..e2c187b2e8a0a 100644
  	bool "Btrfs experimental features"
  	depends on BTRFS_FS
 diff --git a/fs/btrfs/super.c b/fs/btrfs/super.c
-index ddb620ac241b4..23924fa0b50b9 100644
+index ddb620ac241b..23924fa0b50b 100644
 --- a/fs/btrfs/super.c
 +++ b/fs/btrfs/super.c
 @@ -2598,7 +2598,7 @@ static int __init btrfs_print_mod_info(void)
@@ -80,7 +80,7 @@ index ddb620ac241b4..23924fa0b50b9 100644
  		.init_func = ordered_data_init,
  		.exit_func = ordered_data_exit,
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index d598367c45ebc..9f5d6710d3f17 100644
+index d598367c45eb..9f5d6710d3f1 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -1325,13 +1325,13 @@ BTRFS_ATTR(, temp_fsid, btrfs_temp_fsid_show);
@@ -179,7 +179,7 @@ index d598367c45ebc..9f5d6710d3f17 100644
  		WRITE_ONCE(fs_devices->read_policy, index);
  		btrfs_info(fs_devices->fs_info, "read policy set to '%s'",
 diff --git a/fs/btrfs/sysfs.h b/fs/btrfs/sysfs.h
-index 05498e5346c39..abc5ac356c8dc 100644
+index 05498e5346c3..abc5ac356c8d 100644
 --- a/fs/btrfs/sysfs.h
 +++ b/fs/btrfs/sysfs.h
 @@ -49,9 +49,9 @@ void btrfs_sysfs_del_one_qgroup(struct btrfs_fs_info *fs_info,
@@ -195,7 +195,7 @@ index 05498e5346c39..abc5ac356c8dc 100644
  
  #endif
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index c645ecc31cfe3..2193d79dee68d 100644
+index c645ecc31cfe..2193d79dee68 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -1312,7 +1312,7 @@ static int open_fs_devices(struct btrfs_fs_devices *fs_devices,
@@ -252,7 +252,7 @@ index c645ecc31cfe3..2193d79dee68d 100644
  
  	if (dev_replace_is_ongoing &&
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index b4ba8fac1fadd..d3379b7c700a3 100644
+index b4ba8fac1fad..d3379b7c700a 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -337,12 +337,12 @@ enum btrfs_chunk_allocation_policy {

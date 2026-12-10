@@ -49,7 +49,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 200 insertions(+), 19 deletions(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 72370586bbd96..47789be8f4ff6 100644
+index 72370586bbd9..47789be8f4ff 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -11,6 +11,10 @@
@@ -140,7 +140,7 @@ index 72370586bbd96..47789be8f4ff6 100644
  BTRFS_ATTR(devid, read_stats, btrfs_devinfo_read_stats_show);
  #endif /* CONFIG_BTRFS_PER_DEVICE_IO_STATS */
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index dec3a908d4cb0..437f6f103f59d 100644
+index dec3a908d4cb..437f6f103f59 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -36,11 +36,9 @@
@@ -338,7 +338,7 @@ index dec3a908d4cb0..437f6f103f59d 100644
  		preferred_mirror = btrfs_read_preferred(map, first, num_stripes);
  		break;
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index 61ddda6bc2699..13c7d85450ca5 100644
+index 61ddda6bc269..13c7d85450ca 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -228,6 +228,14 @@ struct btrfs_device {

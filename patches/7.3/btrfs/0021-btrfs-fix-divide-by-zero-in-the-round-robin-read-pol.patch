@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mark Rose <markrose@markrose.ca>
+Date: Wed, 9 Dec 2026 19:19:17 -0600
+Subject: [PATCH] btrfs: fix divide by zero in the round-robin read policy
+
+btrfs_read_rr() divides by rr_min_contig_read >> sectorsize_bits.
+rr_min_contig_read is a u32, but btrfs_read_policy_store() and
+open_fs_devices() assign it an s64 parsed by memparse() without a range
+check, so "round-robin:4G" (or 4294967295, which rounds up to 4G) is
+stored as 0:
+
+  # echo round-robin:4G > /sys/fs/btrfs/<fsid>/read_policy
+  # cat /sys/fs/btrfs/<fsid>/read_policy
+  pid [round-robin:0] devid:1
+
+and the next read of mirrored data oopses:
+
+  Oops: divide error: 0000 [#1] SMP NOPTI
+  RIP: 0010:find_live_mirror+0x2d6/0x310
+  Call Trace:
+   btrfs_map_block
+   btrfs_submit_chunk
+   btrfs_submit_bbio
+   submit_one_bio
+   btrfs_readahead
+
+The module parameter has a second route to the same division: it does
+not round the value up to the sector size, so booting with
+btrfs.read_policy=round-robin:1 also yields zero after the shift.
+
+Reject values in the sysfs store that would round up past U32_MAX,
+checking before rounding to the sector size so that round_up() cannot
+overflow near S64_MAX, ignore values above U32_MAX with a warning when
+they come from the module parameter, and treat anything below one sector
+as one sector in btrfs_read_rr().
+
+In mainline the round-robin policy is only available with
+CONFIG_BTRFS_EXPERIMENTAL; this series also exposes it with
+CONFIG_BTRFS_READ_POLICIES.
+
+This fix has been sent upstream (v3, reviewed); carry it here until
+it lands in the 7.3 stable series.
+
+Fixes: 6d7a9154955e ("btrfs: introduce RAID1 round-robin read balancing")
+Fixes: e426286cfa6f ("btrfs: configure read policy via module parameter")
+Reviewed-by: Boris Burkov <boris@bur.io>
+Link: https://lore.kernel.org/linux-btrfs/20261210205831.309091-1-markrose@markrose.ca/
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/sysfs.c   |  7 +++++++
+ fs/btrfs/volumes.c | 14 ++++++++++++--
+ 2 files changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
+index 788c510e6a99..e53a8a5d26dd 100644
+--- a/fs/btrfs/sysfs.c
++++ b/fs/btrfs/sysfs.c
+@@ -1453,6 +1453,13 @@ static ssize_t btrfs_read_policy_store(struct kobject *kobj,
+ 		if (value != -1) {
+ 			const u32 sectorsize = fs_devices->fs_info->sectorsize;
+ 
++			/*
++			 * Values up to this limit still fit in the u32
++			 * rr_min_contig_read after round_up().
++			 */
++			if (value > round_down(U32_MAX, sectorsize))
++				return -EINVAL;
++
+ 			if (!IS_ALIGNED(value, sectorsize)) {
+ 				u64 temp_value = round_up(value, sectorsize);
+ 
+diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
+index 291dc31ff306..dd4ffbeff895 100644
+--- a/fs/btrfs/volumes.c
++++ b/fs/btrfs/volumes.c
+@@ -1326,8 +1326,15 @@ static int open_fs_devices(struct btrfs_fs_devices *fs_devices,
+ 		fs_devices->collect_fs_stats = true;
+ 
+ 	if (value) {
+-		if (fs_devices->read_policy == BTRFS_READ_POLICY_RR)
+-			fs_devices->rr_min_contig_read = value;
++		if (fs_devices->read_policy == BTRFS_READ_POLICY_RR) {
++			/* rr_min_contig_read is a u32 */
++			if (value <= U32_MAX)
++				fs_devices->rr_min_contig_read = value;
++			else
++				btrfs_warn(NULL,
++	"read_policy: round-robin min contig read %lld too large, using default %u",
++					   value, BTRFS_DEFAULT_RR_MIN_CONTIG_READ);
++		}
+ 		if (fs_devices->read_policy == BTRFS_READ_POLICY_DEVID)
+ 			fs_devices->read_devid = value;
+ 	}
+@@ -7025,6 +7032,9 @@ static int btrfs_read_rr(const struct btrfs_chunk_map *map, int first, int num_s
+ 	total_reads = percpu_counter_sum(&fs_info->stats_read_blocks);
+ 	min_reads_per_dev = READ_ONCE(fs_info->fs_devices->rr_min_contig_read) >>
+ 						       fs_info->sectorsize_bits;
++	/* The module parameter is not rounded up to a sector. */
++	if (!min_reads_per_dev)
++		min_reads_per_dev = 1;
+ 
+ 	for (int index = 0, i = first; i < first + num_stripes; i++) {
+ 		stripes[index].devid = map->stripes[i].dev->devid;

@@ -23,7 +23,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 27 insertions(+), 10 deletions(-)
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 437f6f103f59d..c45c9515f0afb 100644
+index 437f6f103f59..c45c9515f0af 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -6735,7 +6735,8 @@ static int btrfs_read_earliest(struct btrfs_fs_info *fs_info,

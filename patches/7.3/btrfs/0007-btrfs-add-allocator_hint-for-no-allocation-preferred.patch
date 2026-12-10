@@ -23,7 +23,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  4 files changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
-index 0d62e84405317..7c812924309cf 100644
+index 0d62e8440531..7c812924309c 100644
 --- a/fs/btrfs/Kconfig
 +++ b/fs/btrfs/Kconfig
 @@ -127,6 +127,9 @@ config BTRFS_ALLOCATOR_HINTS
@@ -37,7 +37,7 @@ index 0d62e84405317..7c812924309cf 100644
  	  If unsure, say N.
  
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index d22d563e6ead8..0cc67225bf4ab 100644
+index d22d563e6ead..0cc67225bf4a 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -2110,6 +2110,7 @@ static bool btrfs_dev_allocation_hint_valid(u64 type)
@@ -49,7 +49,7 @@ index d22d563e6ead8..0cc67225bf4ab 100644
  	default:
  		return false;
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index c3ccc3d3ed3bd..06b741a88efbf 100644
+index c3ccc3d3ed3b..06b741a88efb 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -196,6 +196,7 @@ static const int alloc_hint_map[BTRFS_DEV_ALLOCATION_MASK_COUNT] = {
@@ -73,7 +73,7 @@ index c3ccc3d3ed3bd..06b741a88efbf 100644
  #endif /* CONFIG_BTRFS_ALLOCATOR_HINTS */
  
 diff --git a/include/uapi/linux/btrfs_tree.h b/include/uapi/linux/btrfs_tree.h
-index d48aa6112ef92..7a940eb91dc68 100644
+index d48aa6112ef9..7a940eb91dc6 100644
 --- a/include/uapi/linux/btrfs_tree.h
 +++ b/include/uapi/linux/btrfs_tree.h
 @@ -602,6 +602,8 @@ struct btrfs_node {

@@ -50,7 +50,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 116 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
-index 0449cac7695e4..0d62e84405317 100644
+index 0449cac7695e..0d62e8440531 100644
 --- a/fs/btrfs/Kconfig
 +++ b/fs/btrfs/Kconfig
 @@ -97,6 +97,15 @@ config BTRFS_ALLOCATOR_HINTS
@@ -70,7 +70,7 @@ index 0449cac7695e4..0d62e84405317 100644
  	  instead of relying on df only.
  
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 85ea9c5d4536c..c3ccc3d3ed3bd 100644
+index 85ea9c5d4536..c3ccc3d3ed3b 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -185,6 +185,21 @@ enum btrfs_raid_types __attribute_const__ btrfs_bg_flags_to_raid_index(u64 flags
@@ -216,7 +216,7 @@ index 85ea9c5d4536c..c3ccc3d3ed3bd 100644
  }
  
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index 0415d74cad9ba..457b502fb1df0 100644
+index 0415d74cad9b..457b502fb1df 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -605,6 +605,9 @@ struct btrfs_device_info {

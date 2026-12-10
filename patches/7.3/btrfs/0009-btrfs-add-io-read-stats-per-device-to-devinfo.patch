@@ -22,7 +22,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  4 files changed, 76 insertions(+), 3 deletions(-)
 
 diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
-index 21b4694ce9878..104ce11309b19 100644
+index 21b4694ce987..104ce11309b1 100644
 --- a/fs/btrfs/Kconfig
 +++ b/fs/btrfs/Kconfig
 @@ -136,6 +136,18 @@ config BTRFS_ALLOCATOR_HINTS
@@ -45,7 +45,7 @@ index 21b4694ce9878..104ce11309b19 100644
  	bool "Btrfs experimental features"
  	depends on BTRFS_FS
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 1c56220b86d93..d598367c45ebc 100644
+index 1c56220b86d9..d598367c45eb 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -26,6 +26,10 @@
@@ -98,7 +98,7 @@ index 1c56220b86d93..d598367c45ebc 100644
  	BTRFS_ATTR_PTR(devid, fsid),
  	BTRFS_ATTR_PTR(devid, in_fs_metadata),
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 56f36eb28ccd0..c645ecc31cfe3 100644
+index 56f36eb28ccd..c645ecc31cfe 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -6754,6 +6754,15 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
@@ -151,7 +151,7 @@ index 56f36eb28ccd0..c645ecc31cfe3 100644
  	 * and the io error handling code will clean up eventually
  	 */
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index 457b502fb1df0..b4ba8fac1fadd 100644
+index 457b502fb1df..b4ba8fac1fad 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -220,6 +220,14 @@ struct btrfs_device {

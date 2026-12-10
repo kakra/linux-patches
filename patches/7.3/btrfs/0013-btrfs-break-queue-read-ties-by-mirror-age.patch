@@ -24,7 +24,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 23 insertions(+), 3 deletions(-)
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 668e7b9c106c2..98b16495d8965 100644
+index 668e7b9c106c..98b16495d896 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -6685,28 +6685,48 @@ static unsigned int part_in_flight(struct block_device *part)

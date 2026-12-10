@@ -1,0 +1,154 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mark Rose <markrose@markrose.ca>
+Date: Wed, 9 Dec 2026 19:02:41 -0600
+Subject: [PATCH] btrfs: make devinfo type updates an exclusive operation
+
+btrfs_devinfo_type_store() starts and commits a transaction from a
+sysfs store. Device remove deletes the device's sysfs directory in
+btrfs_rm_device() while it still holds a transaction handle and
+device_list_mutex, and kernfs_drain() waits for any store on that
+directory to return. When a type write for the device being removed is
+committing at that moment, the commit waits for the remove's handle (and
+for device_list_mutex in write_all_supers()), and the remove waits for
+the store: neither can proceed, and every later writer (including sync)
+hangs. Device replace removes the source device's sysfs directory only
+after committing and dropping the mutex, so it does not deadlock this way.
+
+Writing the type of the device being removed from a few concurrent
+shell loops while running "btrfs device remove" hits this on the first
+attempt:
+
+  task:bash    state:D
+   btrfs_commit_transaction+0xbe9/0xe50
+   btrfs_devinfo_type_store+0x105/0x1c0
+   kernfs_fop_write_iter+0x153/0x200
+  task:btrfs   state:D
+   kernfs_drain+0x118/0x1e0
+   ...
+   btrfs_sysfs_remove_device+0x56/0x70
+   btrfs_rm_device.cold+0xbb/0x1b9
+
+Take a new exclusive operation, BTRFS_EXCLOP_DEV_TYPE, for the duration
+of the store, so device add, remove and replace cannot run concurrently
+with it. The store returns -EBUSY while another exclusive operation is
+running (device add, remove or replace, balance, resize or swapfile
+activation), while a balance is paused, and during a concurrent type
+write; document this in the BTRFS_ALLOCATOR_HINTS help. Those operations
+report the usual "operation in progress" while a type write is
+committing. The exclusive operation is shown as "device type" in
+/sys/fs/btrfs/<fsid>/exclusive_operation. btrfs-progs does not know that
+name yet, so "btrfs device add/remove/replace --enqueue" fails during a
+type write instead of waiting; the window is short.
+
+This also closes the remaining windows from the previous patch, where a
+device's item is removed (end of a replace, device remove) while its
+sysfs entry is still present.
+
+Fixes: 8992c14f1cd5 ("btrfs: change the DEV_ITEM 'type' field via sysfs")
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/Kconfig |  7 +++++++
+ fs/btrfs/fs.h    |  1 +
+ fs/btrfs/sysfs.c | 32 ++++++++++++++++++++++++++++----
+ 3 files changed, 36 insertions(+), 4 deletions(-)
+
+diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
+index e2c187b2e8a0..9fe2bf33a399 100644
+--- a/fs/btrfs/Kconfig
++++ b/fs/btrfs/Kconfig
+@@ -106,6 +106,13 @@ config BTRFS_ALLOCATOR_HINTS
+ 	  also not serialized with chunk allocation, so a concurrent new chunk
+ 	  may use either the old or the new setting.
+ 
++	  Writing a device's type in sysfs is an exclusive operation, like
++	  device add, remove and replace, balance, resize and swapfile
++	  activation. It fails with EBUSY while one of these is running or a
++	  balance is paused (a paused balance survives a remount), and while
++	  another type write is in progress. Retry once the operation has
++	  finished, or resume or cancel the paused balance.
++
+ 	  You are advised to watch your free space closely with btrfs tools
+ 	  instead of relying on df only.
+ 
+diff --git a/fs/btrfs/fs.h b/fs/btrfs/fs.h
+index 10e15a319b93..52cfc3cef3de 100644
+--- a/fs/btrfs/fs.h
++++ b/fs/btrfs/fs.h
+@@ -466,6 +466,7 @@ enum btrfs_exclusive_operation {
+ 	BTRFS_EXCLOP_DEV_REPLACE,
+ 	BTRFS_EXCLOP_RESIZE,
+ 	BTRFS_EXCLOP_SWAP_ACTIVATE,
++	BTRFS_EXCLOP_DEV_TYPE,
+ };
+ 
+ /* Store data about transaction commits, exported via sysfs. */
+diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
+index 5afe0d716b27..788c510e6a99 100644
+--- a/fs/btrfs/sysfs.c
++++ b/fs/btrfs/sysfs.c
+@@ -1297,6 +1297,9 @@ static ssize_t btrfs_exclusive_operation_show(struct kobject *kobj,
+ 		case BTRFS_EXCLOP_SWAP_ACTIVATE:
+ 			str = "swap activate\n";
+ 			break;
++		case BTRFS_EXCLOP_DEV_TYPE:
++			str = "device type\n";
++			break;
+ 		default:
+ 			str = "UNKNOWN\n";
+ 			break;
+@@ -2170,6 +2173,20 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+ 	if (!btrfs_dev_allocation_hint_valid(type))
+ 		return -EINVAL;
+ 
++	/*
++	 * Run as an exclusive operation. Device remove deletes the device's
++	 * sysfs directory while holding a transaction handle and
++	 * device_list_mutex, and kernfs waits for this store to return first.
++	 * If this store were committing a transaction at that moment, the
++	 * commit would wait for the remove's handle (and for device_list_mutex
++	 * in write_all_supers()) while the remove waits for us: a deadlock that
++	 * blocks every writer on the filesystem. With the exclusive operation
++	 * held, device add, remove and replace cannot run concurrently with
++	 * this store.
++	 */
++	if (!btrfs_exclop_start(fs_info, BTRFS_EXCLOP_DEV_TYPE))
++		return -EBUSY;
++
+ 	/*
+ 	 * Only devices with a device item in the chunk tree can be updated. A
+ 	 * dev-replace target (devid 0) has none until the replace finishes, and a
+@@ -2178,12 +2195,16 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+ 	 */
+ 	if (device->devid == BTRFS_DEV_REPLACE_DEVID ||
+ 	    test_bit(BTRFS_DEV_STATE_REPLACE_TGT, &device->dev_state) ||
+-	    !test_bit(BTRFS_DEV_STATE_IN_FS_METADATA, &device->dev_state))
+-		return -EBUSY;
++	    !test_bit(BTRFS_DEV_STATE_IN_FS_METADATA, &device->dev_state)) {
++		ret = -EBUSY;
++		goto out_exclop;
++	}
+ 
+ 	trans = btrfs_start_transaction(root, 1);
+-	if (IS_ERR(trans))
+-		return PTR_ERR(trans);
++	if (IS_ERR(trans)) {
++		ret = PTR_ERR(trans);
++		goto out_exclop;
++	}
+ 
+ 	prev_type = device->type;
+ 	device->type = type;
+@@ -2206,9 +2227,12 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+ 	if (ret < 0)
+ 		goto abort;
+ 
++	btrfs_exclop_finish(fs_info);
+ 	return len;
+ abort:
+ 	device->type = prev_type;
++out_exclop:
++	btrfs_exclop_finish(fs_info);
+ 	return ret;
+ }
+ BTRFS_ATTR_RW(devid, type, btrfs_devinfo_type_show, btrfs_devinfo_type_store);

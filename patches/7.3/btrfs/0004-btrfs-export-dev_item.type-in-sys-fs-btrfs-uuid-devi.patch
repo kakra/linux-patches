@@ -11,7 +11,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 15 insertions(+)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 39cb01ee441ab..fdd191b1fecd5 100644
+index 39cb01ee441a..fdd191b1fecd 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -2099,6 +2099,18 @@ static ssize_t btrfs_devinfo_error_stats_show(struct kobject *kobj,

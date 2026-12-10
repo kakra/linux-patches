@@ -16,7 +16,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  2 files changed, 10 insertions(+), 5 deletions(-)
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 83ca5844074a4..668e7b9c106c2 100644
+index 83ca5844074a..668e7b9c106c 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -6802,14 +6802,17 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
@@ -62,7 +62,7 @@ index 83ca5844074a4..668e7b9c106c2 100644
  	/* we couldn't find one that doesn't fail.  Just return something
  	 * and the io error handling code will clean up eventually
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index d27276962c408..d4290c3812ebe 100644
+index d27276962c40..d4290c3812eb 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -221,10 +221,10 @@ struct btrfs_device {

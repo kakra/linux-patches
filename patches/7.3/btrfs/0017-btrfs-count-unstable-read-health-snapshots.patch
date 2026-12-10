@@ -25,7 +25,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 19 insertions(+), 3 deletions(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 47789be8f4ff6..fb8282adcbce3 100644
+index 47789be8f4ff..fb8282adcbce 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -2239,13 +2239,15 @@ static ssize_t btrfs_devinfo_read_stats_show(struct kobject *kobj,
@@ -47,7 +47,7 @@ index 47789be8f4ff6..fb8282adcbce3 100644
  BTRFS_ATTR(devid, read_stats, btrfs_devinfo_read_stats_show);
  #endif /* CONFIG_BTRFS_PER_DEVICE_IO_STATS */
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index c45c9515f0afb..14bea7d037c3d 100644
+index c45c9515f0af..14bea7d037c3 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -6781,6 +6781,10 @@ static void btrfs_update_read_health(struct btrfs_chunk_map *map, int first,
@@ -76,7 +76,7 @@ index c45c9515f0afb..14bea7d037c3d 100644
  		checked_ios = atomic64_read(&device->health_check_ios);
  		checked_wait = atomic64_read(&device->health_check_wait);
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index 13c7d85450ca5..33939b1b666bd 100644
+index 13c7d85450ca..33939b1b666b 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -233,6 +233,12 @@ struct btrfs_device {

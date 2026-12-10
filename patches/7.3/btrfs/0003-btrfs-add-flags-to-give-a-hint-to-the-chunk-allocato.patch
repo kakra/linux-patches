@@ -24,7 +24,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 21 insertions(+)
 
 diff --git a/include/uapi/linux/btrfs_tree.h b/include/uapi/linux/btrfs_tree.h
-index cc3b9f7dccafa..d48aa6112ef92 100644
+index cc3b9f7dccaf..d48aa6112ef9 100644
 --- a/include/uapi/linux/btrfs_tree.h
 +++ b/include/uapi/linux/btrfs_tree.h
 @@ -585,6 +585,27 @@ struct btrfs_node {

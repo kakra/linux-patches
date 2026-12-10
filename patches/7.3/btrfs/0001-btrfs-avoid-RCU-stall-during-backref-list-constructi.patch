@@ -76,7 +76,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/backref.c b/fs/btrfs/backref.c
-index 1be632c742bdd..b09cbdc2d39a0 100644
+index 1be632c742bd..b09cbdc2d39a 100644
 --- a/fs/btrfs/backref.c
 +++ b/fs/btrfs/backref.c
 @@ -1120,6 +1120,7 @@ static int add_inline_refs(struct btrfs_backref_walk_ctx *ctx,

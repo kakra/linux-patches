@@ -31,7 +31,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  4 files changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/Kconfig b/fs/btrfs/Kconfig
-index 7c812924309cf..21b4694ce9878 100644
+index 7c812924309c..21b4694ce987 100644
 --- a/fs/btrfs/Kconfig
 +++ b/fs/btrfs/Kconfig
 @@ -130,6 +130,9 @@ config BTRFS_ALLOCATOR_HINTS
@@ -45,7 +45,7 @@ index 7c812924309cf..21b4694ce9878 100644
  	  If unsure, say N.
  
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 0cc67225bf4ab..1c56220b86d93 100644
+index 0cc67225bf4a..1c56220b86d9 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -2111,6 +2111,7 @@ static bool btrfs_dev_allocation_hint_valid(u64 type)
@@ -57,7 +57,7 @@ index 0cc67225bf4ab..1c56220b86d93 100644
  	default:
  		return false;
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 06b741a88efbf..56f36eb28ccd0 100644
+index 06b741a88efb..56f36eb28ccd 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -192,6 +192,7 @@ enum btrfs_raid_types __attribute_const__ btrfs_bg_flags_to_raid_index(u64 flags
@@ -93,7 +93,7 @@ index 06b741a88efbf..56f36eb28ccd0 100644
  			 * if a metadata chunk must be allocated,
  			 * sort also by hint (metadata hint
 diff --git a/include/uapi/linux/btrfs_tree.h b/include/uapi/linux/btrfs_tree.h
-index 7a940eb91dc68..5f1d85b9ad747 100644
+index 7a940eb91dc6..5f1d85b9ad74 100644
 --- a/include/uapi/linux/btrfs_tree.h
 +++ b/include/uapi/linux/btrfs_tree.h
 @@ -604,7 +604,9 @@ struct btrfs_node {

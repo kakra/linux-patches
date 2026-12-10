@@ -43,7 +43,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 100 insertions(+), 4 deletions(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 2e4bd7ab381bb..72370586bbd96 100644
+index 2e4bd7ab381b..72370586bbd9 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -2205,15 +2205,18 @@ static ssize_t btrfs_devinfo_read_stats_show(struct kobject *kobj,
@@ -68,7 +68,7 @@ index 2e4bd7ab381bb..72370586bbd96 100644
  BTRFS_ATTR(devid, read_stats, btrfs_devinfo_read_stats_show);
  #endif /* CONFIG_BTRFS_PER_DEVICE_IO_STATS */
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 98b16495d8965..dec3a908d4cb0 100644
+index 98b16495d896..dec3a908d4cb 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -35,9 +35,12 @@
@@ -176,7 +176,7 @@ index 98b16495d8965..dec3a908d4cb0 100644
  	default:
  		/* Shouldn't happen, just warn and use pid instead of failing */
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index d4290c3812ebe..61ddda6bc2699 100644
+index d4290c3812eb..61ddda6bc269 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -227,6 +227,21 @@ struct btrfs_device {

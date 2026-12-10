@@ -20,7 +20,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 56 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 9f5d6710d3f17..2e4bd7ab381bb 100644
+index 9f5d6710d3f1..2e4bd7ab381b 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -1327,6 +1327,7 @@ static const char *btrfs_read_policy_name[] = {
@@ -41,7 +41,7 @@ index 9f5d6710d3f17..2e4bd7ab381bb 100644
  
  int btrfs_read_policy_to_enum(const char *str, s64 *value_ret)
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 2193d79dee68d..83ca5844074a4 100644
+index 2193d79dee68..83ca5844074a 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -35,6 +35,10 @@
@@ -118,7 +118,7 @@ index 2193d79dee68d..83ca5844074a4 100644
  		preferred_mirror = btrfs_read_preferred(map, first, num_stripes);
  		break;
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index d3379b7c700a3..d27276962c408 100644
+index d3379b7c700a..d27276962c40 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -340,6 +340,8 @@ enum btrfs_read_policy {
