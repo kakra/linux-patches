@@ -11,5 +11,3 @@
 0011-ZEN-Initialize-ata-before-graphics.patch
 0012-ADIOS-Add-linux7.3-rc1-ADIOS-3.3.0r2.patch
 0013-ADIOS-Make-ADIOS-the-Default-I-O-scheduler.patch
-0014-mm-working-set-protection.patch
-0015-mm-enable-vm.workingset_protection-by-default.patch
