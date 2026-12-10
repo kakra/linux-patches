@@ -8,7 +8,7 @@ was tracked.
 
 | Series | Branch | Base | Patches | Last change | Pull request |
 |---|---|---|---|---|---|
-| [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 6 | 2026-11-28 | [#46][pr-46], 2026-11-07 to open |
+| [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 7 | 2026-12-10 | [#46][pr-46], 2026-11-07 to open |
 | [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3` | 18 | 2026-11-07 | [#47][pr-47], 2026-11-07 to open |
 | [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 13 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
 | [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.7` | 29 | 2026-12-09 | [#48][pr-48], 2026-11-07 to open |
@@ -69,6 +69,9 @@ repository (`tools/ci-build.sh`, GitHub workflow).
   `WQ_UNBOUND` as well, like the `bcache` workqueue before;
   `btree_node_write_work` hogged a CPU for more than 10 ms during games
   and backups.
+  The btree node buffers are allocated as reclaimable: they are freed by
+  the bcache shrinker but were allocated without a mobility hint, so
+  they landed in unmovable pageblocks or stole movable ones.
 - `cltweaks`, `memory`, `pf-ksm` are given up as series; their patches
   that stay moved to `platform` and `gaming`.
 
