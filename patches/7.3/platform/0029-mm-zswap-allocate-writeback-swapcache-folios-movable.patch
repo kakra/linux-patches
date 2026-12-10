@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Wed, 9 Dec 2026 00:42:22 +0100
+Subject: [PATCH] mm: zswap: allocate writeback swapcache folios movable
+
+zswap writeback decompresses an entry into a freshly allocated swapcache
+folio and writes it to the backing swap device. That folio goes on the
+LRU and is migratable like any other swapin folio, but it is allocated
+with GFP_KERNEL.
+
+Under memory pressure this places these folios into unmovable pageblocks
+or makes the allocator steal movable pageblocks for them, which raises
+external fragmentation exactly when writeback is busiest.
+
+Use GFP_HIGHUSER_MOVABLE, as the regular swapin paths do.
+
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+Assisted-by: Claude:claude-opus-5-5
+---
+ mm/zswap.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/mm/zswap.c b/mm/zswap.c
+index 9354ca1a7e2f..cac9b12b8eb6 100644
+--- a/mm/zswap.c
++++ b/mm/zswap.c
+@@ -1056,8 +1056,8 @@ static int zswap_writeback_entry(struct zswap_entry *entry,
+ 		return -EEXIST;
+ 
+ 	mpol = get_task_policy(current);
+-	folio = swap_cache_alloc_folio(swpentry, GFP_KERNEL, BIT(0), NULL, mpol,
+-				       NO_INTERLEAVE_INDEX);
++	folio = swap_cache_alloc_folio(swpentry, GFP_HIGHUSER_MOVABLE, BIT(0), NULL,
++				       mpol, NO_INTERLEAVE_INDEX);
+ 	put_swap_device(si);
+ 
+ 	/*

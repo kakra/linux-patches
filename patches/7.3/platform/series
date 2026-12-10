@@ -26,3 +26,4 @@
 0026-mm-zswap-use-separate-compression-and-decompression-.patch
 0027-crypto-acomp-enforce-MAX_SYNC_COMP_REQSIZE.patch
 0028-mm-zswap-use-stack-requests-for-synchronous-decompre.patch
+0029-mm-zswap-allocate-writeback-swapcache-folios-movable.patch
