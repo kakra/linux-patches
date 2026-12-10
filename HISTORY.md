@@ -10,7 +10,7 @@ was tracked.
 |---|---|---|---|---|---|
 | [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 6 | 2026-11-28 | [#46][pr-46], 2026-11-07 to open |
 | [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3` | 18 | 2026-11-07 | [#47][pr-47], 2026-11-07 to open |
-| [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 15 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
+| [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 13 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
 | [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.7` | 29 | 2026-12-09 | [#48][pr-48], 2026-11-07 to open |
 
 Base: `base-7.3` at `v7.3.7`, pinned as `base/`.
@@ -59,6 +59,10 @@ repository (`tools/ci-build.sh`, GitHub workflow).
   forced `vm.page-cluster` to 0 for zram on ChromeOS. With swap on NVMe
   partitions every swap-in became a single 4 KiB read, which made the
   swap-in of a large ThinLTO link crawl.
+  Dropped le9uo ("mm: working set protection" and its default): with
+  `vm.workingset_protection` set to 0 at runtime, games showed fewer
+  short stutters and the nightly backup ran no slower; see
+  [observations/7.3.md](observations/7.3.md).
 - `btrfs`, `bcache`: the 6.18 series rebased onto 7.3; the btrfs build
   workflow commit moved into this repository.
 - `bcache`: the `bch_btree_io` and `bch_journal` workqueues are now

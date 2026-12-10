@@ -20,7 +20,7 @@ Active series, maintained for the current kernel series (7.3):
 |---|---|---|
 | `bcache` | bcache IO hinting: low priority IO bypasses the cache | 5.4 |
 | `btrfs` | btrfs allocator hints and RAID1 read balancing policies | 5.15 |
-| `gaming` | Gaming and desktop interactivity patches: ZEN interactive defaults, ADIOS, working set protection (le9uo); formerly `steam-patches` | 5.4 |
+| `gaming` | Gaming and desktop interactivity patches: ZEN interactive defaults, ADIOS; formerly `steam-patches` | 5.4 |
 | `platform` | Patches useful on servers and recommended for desktops: process KSM for uksmd, Clear Linux network and locking tweaks, BBRv3 | 7.3 |
 
 Historical series, kept as exports in `patches/`:
@@ -29,7 +29,7 @@ Historical series, kept as exports in `patches/`:
 |---|---|---|---|
 | `ck` | Con Kolivas' patch set | 5.4, 5.10 | given up; threaded IRQs moved to `gaming` until 6.18 |
 | `cltweaks` | Selected Clear Linux performance patches | 5.4 to 6.18 | dissolved into `platform` and `gaming` |
-| `memory` | Working set protection under memory pressure (le9uo) | 6.18 | moved into `gaming` |
+| `memory` | Working set protection under memory pressure (le9uo) | 6.18 | moved into `gaming`, dropped in 7.3 |
 | `pf-ksm` | post-factum's KSM patches for uksmd | 5.4 to 6.18 | moved into `platform` |
 | `xpadneo` | xpadneo Xbox controller driver as in-kernel driver | 5.10 to 6.12 | given up as an in-kernel series |
 
