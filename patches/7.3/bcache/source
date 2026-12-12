@@ -1,5 +1,5 @@
 branch=rebase-7.3/bcache-updates
 base=v7.3
-head=e2f5ec9a3530c1faa0322d08dce251bbaae88722
-date=2026-12-10
+head=d0a62d1a53c094c61907f27a0173b5909ddafb01
+date=2026-12-12
 pr=46

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Fri, 11 Dec 2026 00:31:14 +0100
+Subject: [PATCH] bcache: allocate the btree sort buffer as reclaimable
+
+__btree_sort() swaps its temporary buffer into the btree node when both
+have the same size, so the node ends up with a buffer allocated without
+a mobility hint. Allocate it reclaimable like the node buffers.
+
+Fixes: e2f5ec9a3530 ("bcache: allocate btree node buffers as reclaimable")
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ drivers/md/bcache/bset.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/md/bcache/bset.c b/drivers/md/bcache/bset.c
+index 463eb13bd0b2..254d5f44a1b5 100644
+--- a/drivers/md/bcache/bset.c
++++ b/drivers/md/bcache/bset.c
+@@ -1238,8 +1238,8 @@ static void __btree_sort(struct btree_keys *b, struct btree_iter *iter,
+ {
+ 	uint64_t start_time;
+ 	bool used_mempool = false;
+-	struct bset *out = (void *) __get_free_pages(__GFP_NOWARN|GFP_NOWAIT,
+-						     order);
++	struct bset *out = (void *) __get_free_pages(__GFP_NOWARN|GFP_NOWAIT|
++						     __GFP_RECLAIMABLE, order);
+ 	if (!out) {
+ 		struct page *outp;
+ 

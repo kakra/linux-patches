@@ -5,3 +5,4 @@
 0005-bcache-make-btree_io_wq-WQ_UNBOUND.patch
 0006-bcache-make-bch_journal_wq-WQ_UNBOUND.patch
 0007-bcache-allocate-btree-node-buffers-as-reclaimable.patch
+0008-bcache-allocate-the-btree-sort-buffer-as-reclaimable.patch
