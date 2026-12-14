@@ -3,14 +3,23 @@ From: Kai Krakow <kai@kaishome.de>
 Date: Sun, 4 Jan 2026 15:08:07 +0100
 Subject: [PATCH] bcache: make bcache workqueue WQ_UNBOUND
 
-It seems to queue a lot of work, and I've seen messages like this,
-suggesting to switch to WQ_UNBOUND:
+bcache_wq runs the request path continuations: cache_lookup() retries,
+cached_dev_read_done() after a cache miss, which copies the data read
+from the backing device and starts the cache insert, and the
+bch_data_insert_*() steps. Most of them are queued from bio completion,
+so on a per-CPU workqueue they run on the CPU that took the completion
+interrupt, and walking and sorting btree nodes there can take a while:
 
-> kernel: workqueue: cache_lookup hogged CPU for >10000us 11 times, consider switching to WQ_UNBOUND
+  workqueue: cache_lookup hogged CPU for >10000us 11 times, consider switching to WQ_UNBOUND
 
-Short observation shows, that this might also improve perceived
-desktop responsiveness. But this needs more testing.
+None of this work needs per-CPU state, each item continues the closure
+of one request. Make the workqueue unbound so the scheduler can place
+it on an idle CPU. With this change the warning no longer shows up,
+even with workqueue.cpu_intensive_thresh_us=3000. Subjectively, the
+desktop also feels more responsive under heavy cache misses; this was
+not measured.
 
+Assisted-by: Claude:claude-opus-5-5
 Signed-off-by: Kai Krakow <kai@kaishome.de>
 ---
  drivers/md/bcache/super.c | 2 +-

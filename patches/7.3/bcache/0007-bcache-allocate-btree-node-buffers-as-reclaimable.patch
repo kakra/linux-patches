@@ -11,15 +11,33 @@ or steal movable ones, and fragment memory over time on systems with
 large caches.
 
 Mark them __GFP_RECLAIMABLE so the page allocator groups them with other
-shrinkable memory. struct btree itself is never freed and stays
-unmovable.
+shrinkable memory. __btree_sort() swaps its temporary buffer into the
+node when both have the same order, so allocate that buffer reclaimable
+too, or sorted nodes get an unmovable buffer again. struct btree itself
+is never freed and stays unmovable.
 
 Assisted-by: Claude:claude-opus-5-5
 Signed-off-by: Kai Krakow <kai@kaishome.de>
 ---
+ drivers/md/bcache/bset.c  | 4 ++--
  drivers/md/bcache/btree.c | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ 2 files changed, 3 insertions(+), 3 deletions(-)
 
+diff --git a/drivers/md/bcache/bset.c b/drivers/md/bcache/bset.c
+index 463eb13bd0b2..254d5f44a1b5 100644
+--- a/drivers/md/bcache/bset.c
++++ b/drivers/md/bcache/bset.c
+@@ -1238,8 +1238,8 @@ static void __btree_sort(struct btree_keys *b, struct btree_iter *iter,
+ {
+ 	uint64_t start_time;
+ 	bool used_mempool = false;
+-	struct bset *out = (void *) __get_free_pages(__GFP_NOWARN|GFP_NOWAIT,
+-						     order);
++	struct bset *out = (void *) __get_free_pages(__GFP_NOWARN|GFP_NOWAIT|
++						     __GFP_RECLAIMABLE, order);
+ 	if (!out) {
+ 		struct page *outp;
+ 
 diff --git a/drivers/md/bcache/btree.c b/drivers/md/bcache/btree.c
 index c7487dd3b274..54fd8794c88a 100644
 --- a/drivers/md/bcache/btree.c
