@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Wed, 16 Dec 2026 08:25:46 +0100
+Subject: [PATCH] btrfs: allocate extent maps from a reclaimable slab cache
+
+Commit fba4b697710e ("btrfs: Fix slab accounting flags") removed
+SLAB_RECLAIM_ACCOUNT from the extent map cache because btrfs had no
+shrinker for it at that time. Since commit 956a17d9d050 ("btrfs: add a
+shrinker for extent maps"), enabled again for all builds by commit
+a8371fccf016 ("btrfs: re-enable the extent map shrinker"), extent maps
+are freed by the superblock shrinker through
+btrfs_free_cached_objects(). The cache still allocates its slab pages as
+unmovable, so they can end up in movable pageblocks when the cache grows
+under a large read workload.
+
+Create the cache with SLAB_RECLAIM_ACCOUNT again so its pages are
+grouped with other reclaimable memory and accounted as SReclaimable.
+
+Assisted-by: Claude
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/extent_map.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/fs/btrfs/extent_map.c b/fs/btrfs/extent_map.c
+index 6ad7b39ae358..e277eb85df0f 100644
+--- a/fs/btrfs/extent_map.c
++++ b/fs/btrfs/extent_map.c
+@@ -16,7 +16,8 @@ static struct kmem_cache *extent_map_cache;
+ int __init btrfs_extent_map_init(void)
+ {
+ 	extent_map_cache = kmem_cache_create("btrfs_extent_map",
+-					     sizeof(struct extent_map), 0, 0, NULL);
++					     sizeof(struct extent_map), 0,
++					     SLAB_RECLAIM_ACCOUNT, NULL);
+ 	if (!extent_map_cache)
+ 		return -ENOMEM;
+ 	return 0;

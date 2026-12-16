@@ -1,5 +1,5 @@
 branch=rebase-7.3/btrfs-patches
 base=v7.3
-head=af2563e60acd68082f25f7131b1afffb8168f8db
-date=2026-12-10
+head=2d50f704b7b1fd2fe986c16a88efb9e379a9a643
+date=2026-12-16
 pr=47

@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kai Krakow <kai@kaishome.de>
+Date: Wed, 16 Dec 2026 08:25:46 +0100
+Subject: [PATCH] btrfs: allocate extent buffers from a reclaimable slab cache
+
+Extent buffers are released together with the btree inode folios they
+are attached to: when reclaim calls btree_release_folio(), an idle,
+clean buffer is freed through try_release_extent_buffer(). They are
+reclaimable in the same way as buffer heads, but the cache is created
+without SLAB_RECLAIM_ACCOUNT, so its slab pages are allocated as
+unmovable.
+
+The flag was set until commit fba4b697710e ("btrfs: Fix slab accounting
+flags"), which removed it from all btrfs caches except the inode cache
+because btrfs registered no shrinker. Extent buffers never needed one:
+they are freed through the release_folio callback of the btree inode,
+which already existed at that time.
+
+During large metadata walks (backups, updatedb, snapshot deletion) the
+cache grows quickly, and with unmovable pageblocks exhausted the page
+allocator falls back into movable pageblocks. Page owner data from a
+desktop with about 26 million files showed 17 MiB of extent buffer slab
+pages in movable pageblocks after a nightly backup, where they block
+compaction of those blocks.
+
+Create the cache with SLAB_RECLAIM_ACCOUNT again, like buffer_head and
+radix_tree_node, so its pages are grouped with other reclaimable memory
+and accounted as SReclaimable.
+
+Assisted-by: Claude
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/extent_io.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
+index d7600e5fa3d9..bbe994f92d90 100644
+--- a/fs/btrfs/extent_io.c
++++ b/fs/btrfs/extent_io.c
+@@ -225,8 +225,8 @@ static void submit_write_bio(struct btrfs_bio_ctrl *bio_ctrl, int ret)
+ int __init extent_buffer_init_cachep(void)
+ {
+ 	extent_buffer_cache = kmem_cache_create("btrfs_extent_buffer",
+-						sizeof(struct extent_buffer), 0, 0,
+-						NULL);
++						sizeof(struct extent_buffer), 0,
++						SLAB_RECLAIM_ACCOUNT, NULL);
+ 	if (!extent_buffer_cache)
+ 		return -ENOMEM;
+ 

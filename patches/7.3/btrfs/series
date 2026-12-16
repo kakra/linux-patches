@@ -19,3 +19,5 @@
 0019-btrfs-refuse-devinfo-type-updates-for-devices-withou.patch
 0020-btrfs-make-devinfo-type-updates-an-exclusive-operati.patch
 0021-btrfs-fix-divide-by-zero-in-the-round-robin-read-pol.patch
+0022-btrfs-allocate-extent-buffers-from-a-reclaimable-sla.patch
+0023-btrfs-allocate-extent-maps-from-a-reclaimable-slab-c.patch
