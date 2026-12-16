@@ -9,7 +9,7 @@ was tracked.
 | Series | Branch | Base | Patches | Last change | Pull request |
 |---|---|---|---|---|---|
 | [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 7 | 2026-12-14 | [#46][pr-46], 2026-11-07 to open |
-| [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3` | 21 | 2026-12-10 | [#47][pr-47], 2026-11-07 to open |
+| [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3` | 23 | 2026-12-16 | [#47][pr-47], 2026-11-07 to open |
 | [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 13 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
 | [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.7` | 29 | 2026-12-09 | [#48][pr-48], 2026-11-07 to open |
 
@@ -71,6 +71,11 @@ repository (`tools/ci-build.sh`, GitHub workflow).
   operation so that they cannot deadlock against a device remove; the
   round-robin read policy no longer divides by zero (sent to
   linux-btrfs, carried until it is in 7.3 stable).
+  The extent buffer and extent map slab caches are reclaimable: both are
+  freed under memory pressure (with the btree inode folios and by the
+  extent map shrinker) but were created without `SLAB_RECLAIM_ACCOUNT`,
+  so their pages landed in movable pageblocks as unmovable after the
+  nightly backup.
 - `bcache`: the `bch_btree_io` and `bch_journal` workqueues are now
   `WQ_UNBOUND` as well, like the `bcache` workqueue before;
   `btree_node_write_work` hogged a CPU for more than 10 ms during games
