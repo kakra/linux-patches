@@ -1,11 +1,21 @@
 # linux-patches
 
-Patch series for the Linux kernel, used on a Gentoo desktop system in daily
-use (gaming, development, btrfs on mixed SSD/HDD pools with bcache). Each
-series is a branch of the fork [kakra/linux][fork] with a pull request that
-tracks it; this repository pins those branches as submodules and keeps an
-exported copy of every series, so the history of a series stays readable
-after its branch was rebased.
+Patch series for the Linux kernel, used on three Gentoo systems in daily
+use:
+
+- two desktops, one for gaming and development, one for office work and
+  development, both running all series, with btrfs on SSD/HDD pools and
+  bcache in front of the HDDs;
+- a server VM with web hosting workloads in systemd-nspawn containers,
+  running a subset of the series (btrfs, pf-ksm and Clear Linux tweaks,
+  still on 6.18).
+
+All of them use Snapper snapshots and a daily backup (borg or restic).
+
+Each series is a branch of the fork [kakra/linux][fork] with a pull
+request that tracks it; this repository pins those branches as submodules
+and keeps an exported copy of every series, so the history of a series
+stays readable after its branch was rebased.
 
 **Status:** use at your own risk. The series change file systems, block
 caching, memory management and scheduling. Only use them if you can recover
