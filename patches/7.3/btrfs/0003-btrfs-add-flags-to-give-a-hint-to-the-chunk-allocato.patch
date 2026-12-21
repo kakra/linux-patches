@@ -18,13 +18,14 @@ The following flags are created:
   only data chunk allowed
 
 Co-authored-by: Goffredo Baroncelli <kreijack@inwind.it>
+Assisted-by: Claude
 Signed-off-by: Kai Krakow <kai@kaishome.de>
 ---
  include/uapi/linux/btrfs_tree.h | 21 +++++++++++++++++++++
  1 file changed, 21 insertions(+)
 
 diff --git a/include/uapi/linux/btrfs_tree.h b/include/uapi/linux/btrfs_tree.h
-index cc3b9f7dccaf..d48aa6112ef9 100644
+index cc3b9f7dccaf..deb5ec4b9bd5 100644
 --- a/include/uapi/linux/btrfs_tree.h
 +++ b/include/uapi/linux/btrfs_tree.h
 @@ -585,6 +585,27 @@ struct btrfs_node {
@@ -35,7 +36,7 @@ index cc3b9f7dccaf..d48aa6112ef9 100644
 + * This defines the chunk allocation hints for a device. It uses an ifdef guard
 + * in UAPI to avoid exposing it to userspace.
 + */
-+#ifdef CONFIG_BTRFS_ALLOCATOR_HINTS
++#ifdef __KERNEL__
 +/* dev_item.type */
 +
 +/* btrfs chunk allocation hints */
@@ -50,7 +51,7 @@ index cc3b9f7dccaf..d48aa6112ef9 100644
 +#define BTRFS_DEV_ALLOCATION_DATA_ONLY		(3ULL)
 +/* 5..7 are unused values */
 +
-+#endif /* CONFIG_BTRFS_ALLOCATOR_HINTS */
++#endif /* __KERNEL__ */
 +
  struct btrfs_dev_item {
  	/* the internal btrfs device id */

@@ -93,7 +93,7 @@ index 06b741a88efb..56f36eb28ccd 100644
  			 * if a metadata chunk must be allocated,
  			 * sort also by hint (metadata hint
 diff --git a/include/uapi/linux/btrfs_tree.h b/include/uapi/linux/btrfs_tree.h
-index 7a940eb91dc6..5f1d85b9ad74 100644
+index 10dd609839a1..ae26f2d2e1e3 100644
 --- a/include/uapi/linux/btrfs_tree.h
 +++ b/include/uapi/linux/btrfs_tree.h
 @@ -604,7 +604,9 @@ struct btrfs_node {
@@ -105,5 +105,5 @@ index 7a940eb91dc6..5f1d85b9ad74 100644
 +#define BTRFS_DEV_ALLOCATION_NONE_ONLY	        (5ULL)
 +/* 6..7 are unused values */
  
- #endif /* CONFIG_BTRFS_ALLOCATOR_HINTS */
+ #endif /* __KERNEL__ */
  

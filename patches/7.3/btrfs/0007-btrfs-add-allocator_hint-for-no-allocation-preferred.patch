@@ -73,7 +73,7 @@ index c3ccc3d3ed3b..06b741a88efb 100644
  #endif /* CONFIG_BTRFS_ALLOCATOR_HINTS */
  
 diff --git a/include/uapi/linux/btrfs_tree.h b/include/uapi/linux/btrfs_tree.h
-index d48aa6112ef9..7a940eb91dc6 100644
+index deb5ec4b9bd5..10dd609839a1 100644
 --- a/include/uapi/linux/btrfs_tree.h
 +++ b/include/uapi/linux/btrfs_tree.h
 @@ -602,6 +602,8 @@ struct btrfs_node {
@@ -84,4 +84,4 @@ index d48aa6112ef9..7a940eb91dc6 100644
 +#define BTRFS_DEV_ALLOCATION_PREFERRED_NONE	(4ULL)
  /* 5..7 are unused values */
  
- #endif /* CONFIG_BTRFS_ALLOCATOR_HINTS */
+ #endif /* __KERNEL__ */
