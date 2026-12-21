@@ -22,6 +22,25 @@ caching, memory management and scheduling. Only use them if you can recover
 your system by booting another kernel. There is no support and no warranty
 (see [LICENSE](LICENSE)).
 
+## Quick start
+
+The ready-to-apply patches are in [`patches/7.3/`](patches/7.3/), one
+directory per series. They are plain `git format-patch` files on top of
+the upstream stable tags from kernel.org: neither the fork nor the
+submodules are needed to use them.
+
+| Series | Patches | Applies on |
+|---|---|---|
+| `bcache` | [`patches/7.3/bcache/`](patches/7.3/bcache/) | `v7.3` or a later 7.3 stable release |
+| `btrfs` | [`patches/7.3/btrfs/`](patches/7.3/btrfs/) | `v7.3` or later |
+| `gaming` | [`patches/7.3/gaming/`](patches/7.3/gaming/) | `v7.3.5` or later |
+| `platform` | [`patches/7.3/platform/`](patches/7.3/platform/) | `v7.3.7` or later |
+
+Every series works alone. To combine several, apply them on the newest
+release one of them needs, in the order of this table; the test builds
+check each series alone and all of them together. The Kconfig options a
+series needs are listed in [`configs/<name>.config`](configs/).
+
 ## Series
 
 Active series, maintained for the current kernel series (7.3):
@@ -70,6 +89,15 @@ On a clone of the kernel:
 ```sh
 git checkout -b my-7.3 v7.3
 git am /path/to/linux-patches/patches/7.3/btrfs/*.patch
+```
+
+Without git, on an unpacked release tarball:
+
+```sh
+cd linux-7.3.7
+for p in /path/to/linux-patches/patches/7.3/platform/*.patch; do
+    patch -p1 < "$p" || break
+done
 ```
 
 A series also applies to later stable releases of the same kernel series as
