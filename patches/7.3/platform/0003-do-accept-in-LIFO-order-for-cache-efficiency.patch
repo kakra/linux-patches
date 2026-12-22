@@ -74,10 +74,10 @@ index d033f600f48c..059088bb370e 100644
  {
  	wq_entry->flags = flags;
 diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
-index ca3057192e6d..5e26a1b87759 100644
+index d1c864b4252f..0da99fa76a09 100644
 --- a/net/ipv4/inet_connection_sock.c
 +++ b/net/ipv4/inet_connection_sock.c
-@@ -621,7 +621,7 @@ static int inet_csk_wait_for_connect(struct sock *sk, long timeo)
+@@ -630,7 +630,7 @@ static int inet_csk_wait_for_connect(struct sock *sk, long timeo)
  	 * having to remove and re-insert us on the wait queue.
  	 */
  	for (;;) {

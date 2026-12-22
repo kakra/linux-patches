@@ -39,10 +39,10 @@ index ed9c668f9b4b..675f5d91cc43 100644
  
  	/* RX read-mostly hotpath cache lines */
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index afa075f4813d..3299679e8ce5 100644
+index 77edca163ef2..03deeaf33c3a 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3496,6 +3496,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -3498,6 +3498,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->rx_opt.num_sacks = 0;
  	tp->rcv_ooopack = 0;
  	tp->rcv_collapse_credit = 0;
