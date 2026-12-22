@@ -20,7 +20,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  3 files changed, 56 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 9f5d6710d3f1..2e4bd7ab381b 100644
+index 8382e58a4f3d..f1761c335413 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -1327,6 +1327,7 @@ static const char *btrfs_read_policy_name[] = {
@@ -41,7 +41,7 @@ index 9f5d6710d3f1..2e4bd7ab381b 100644
  
  int btrfs_read_policy_to_enum(const char *str, s64 *value_ret)
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 2193d79dee68..83ca5844074a 100644
+index 38961f40edbb..746b200b06ad 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -35,6 +35,10 @@
@@ -55,7 +55,7 @@ index 2193d79dee68..83ca5844074a 100644
  #define BTRFS_BLOCK_GROUP_STRIPE_MASK	(BTRFS_BLOCK_GROUP_RAID0 | \
  					 BTRFS_BLOCK_GROUP_RAID10 | \
  					 BTRFS_BLOCK_GROUP_RAID56_MASK)
-@@ -6666,6 +6670,50 @@ unsigned long btrfs_full_stripe_len(struct btrfs_fs_info *fs_info,
+@@ -6704,6 +6708,50 @@ unsigned long btrfs_full_stripe_len(struct btrfs_fs_info *fs_info,
  }
  
  #ifdef CONFIG_BTRFS_READ_POLICIES
@@ -106,7 +106,7 @@ index 2193d79dee68..83ca5844074a 100644
  static int btrfs_read_preferred(struct btrfs_chunk_map *map, int first, int num_stripes)
  {
  	for (int index = first; index < first + num_stripes; index++) {
-@@ -6777,6 +6825,10 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
+@@ -6815,6 +6863,10 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
  	case BTRFS_READ_POLICY_RR:
  		preferred_mirror = btrfs_read_rr(map, first, num_stripes);
  		break;
@@ -118,7 +118,7 @@ index 2193d79dee68..83ca5844074a 100644
  		preferred_mirror = btrfs_read_preferred(map, first, num_stripes);
  		break;
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index d3379b7c700a..d27276962c40 100644
+index 98422d6e5c17..b10a25225f3f 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -340,6 +340,8 @@ enum btrfs_read_policy {

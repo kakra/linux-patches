@@ -30,10 +30,10 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index fb8282adcbce..5afe0d716b27 100644
+index 19cef4864063..dc444a58fa6b 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
-@@ -2170,6 +2170,17 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+@@ -2171,6 +2171,17 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
  	if (!btrfs_dev_allocation_hint_valid(type))
  		return -EINVAL;
  
@@ -51,7 +51,7 @@ index fb8282adcbce..5afe0d716b27 100644
  	trans = btrfs_start_transaction(root, 1);
  	if (IS_ERR(trans))
  		return PTR_ERR(trans);
-@@ -2180,7 +2191,13 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+@@ -2181,7 +2192,13 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
  	ret = btrfs_update_device(trans, device);
  
  	if (ret < 0) {

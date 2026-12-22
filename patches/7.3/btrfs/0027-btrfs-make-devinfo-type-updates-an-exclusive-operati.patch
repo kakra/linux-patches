@@ -84,7 +84,7 @@ index 10e15a319b93..52cfc3cef3de 100644
  
  /* Store data about transaction commits, exported via sysfs. */
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 5afe0d716b27..788c510e6a99 100644
+index dc444a58fa6b..9bfc7dd3fc39 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -1297,6 +1297,9 @@ static ssize_t btrfs_exclusive_operation_show(struct kobject *kobj,
@@ -97,7 +97,7 @@ index 5afe0d716b27..788c510e6a99 100644
  		default:
  			str = "UNKNOWN\n";
  			break;
-@@ -2170,6 +2173,20 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+@@ -2171,6 +2174,20 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
  	if (!btrfs_dev_allocation_hint_valid(type))
  		return -EINVAL;
  
@@ -118,7 +118,7 @@ index 5afe0d716b27..788c510e6a99 100644
  	/*
  	 * Only devices with a device item in the chunk tree can be updated. A
  	 * dev-replace target (devid 0) has none until the replace finishes, and a
-@@ -2178,12 +2195,16 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+@@ -2179,12 +2196,16 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
  	 */
  	if (device->devid == BTRFS_DEV_REPLACE_DEVID ||
  	    test_bit(BTRFS_DEV_STATE_REPLACE_TGT, &device->dev_state) ||
@@ -139,7 +139,7 @@ index 5afe0d716b27..788c510e6a99 100644
  
  	prev_type = device->type;
  	device->type = type;
-@@ -2206,9 +2227,12 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+@@ -2207,9 +2228,12 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
  	if (ret < 0)
  		goto abort;
  

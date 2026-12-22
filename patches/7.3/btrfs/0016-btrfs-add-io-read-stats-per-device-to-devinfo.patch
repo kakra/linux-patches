@@ -45,7 +45,7 @@ index 21b4694ce987..104ce11309b1 100644
  	bool "Btrfs experimental features"
  	depends on BTRFS_FS
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 1c56220b86d9..d598367c45eb 100644
+index 74a6bafe2a12..d511d9c5d532 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
 @@ -26,6 +26,10 @@
@@ -59,7 +59,7 @@ index 1c56220b86d9..d598367c45eb 100644
  /*
   * Structure name                       Path
   * --------------------------------------------------------------------------
-@@ -2191,12 +2195,37 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
+@@ -2192,12 +2196,37 @@ static ssize_t btrfs_devinfo_type_store(struct kobject *kobj,
  BTRFS_ATTR_RW(devid, type, btrfs_devinfo_type_show, btrfs_devinfo_type_store);
  #endif /* CONFIG_BTRFS_ALLOCATOR_HINTS */
  
@@ -98,10 +98,10 @@ index 1c56220b86d9..d598367c45eb 100644
  	BTRFS_ATTR_PTR(devid, fsid),
  	BTRFS_ATTR_PTR(devid, in_fs_metadata),
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 56f36eb28ccd..c645ecc31cfe 100644
+index 6ff1aee3c0f9..79729c585234 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -6754,6 +6754,15 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
+@@ -6792,6 +6792,15 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
  	else
  		num_stripes = map->num_stripes;
  
@@ -117,7 +117,7 @@ index 56f36eb28ccd..c645ecc31cfe 100644
  	switch (policy) {
  	default:
  		/* Shouldn't happen, just warn and use pid instead of failing */
-@@ -6789,14 +6798,29 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
+@@ -6827,14 +6836,29 @@ static int find_live_mirror(struct btrfs_fs_info *fs_info,
  	for (tolerance = 0; tolerance < 2; tolerance++) {
  		if (map->stripes[preferred_mirror].dev->bdev &&
  		    (tolerance || map->stripes[preferred_mirror].dev != srcdev))
@@ -151,7 +151,7 @@ index 56f36eb28ccd..c645ecc31cfe 100644
  	 * and the io error handling code will clean up eventually
  	 */
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index 457b502fb1df..b4ba8fac1fad 100644
+index a32736684e37..3576f78b0c35 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -220,6 +220,14 @@ struct btrfs_device {

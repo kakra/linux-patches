@@ -45,10 +45,10 @@ index 7c812924309c..21b4694ce987 100644
  	  If unsure, say N.
  
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 0cc67225bf4a..1c56220b86d9 100644
+index 7ac2519c60f9..74a6bafe2a12 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
-@@ -2111,6 +2111,7 @@ static bool btrfs_dev_allocation_hint_valid(u64 type)
+@@ -2112,6 +2112,7 @@ static bool btrfs_dev_allocation_hint_valid(u64 type)
  	case BTRFS_DEV_ALLOCATION_METADATA_ONLY:
  	case BTRFS_DEV_ALLOCATION_DATA_ONLY:
  	case BTRFS_DEV_ALLOCATION_PREFERRED_NONE:
@@ -57,7 +57,7 @@ index 0cc67225bf4a..1c56220b86d9 100644
  	default:
  		return false;
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 06b741a88efb..56f36eb28ccd 100644
+index 210ec22fadae..6ff1aee3c0f9 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -192,6 +192,7 @@ enum btrfs_raid_types __attribute_const__ btrfs_bg_flags_to_raid_index(u64 flags
@@ -68,7 +68,7 @@ index 06b741a88efb..56f36eb28ccd 100644
  	[BTRFS_DEV_ALLOCATION_DATA_ONLY] = -1,
  	[BTRFS_DEV_ALLOCATION_PREFERRED_DATA] = 0,
  	[BTRFS_DEV_ALLOCATION_PREFERRED_METADATA] = 1,
-@@ -5955,6 +5956,11 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,
+@@ -5993,6 +5994,11 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,
  			 */
  			if (BTRFS_DEV_ALLOCATION_METADATA_ONLY == hint)
  				continue;
@@ -80,7 +80,7 @@ index 06b741a88efb..56f36eb28ccd 100644
  			/*
  			 * if a data chunk must be allocated,
  			 * sort also by hint (data disk
-@@ -5969,6 +5975,11 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,
+@@ -6007,6 +6013,11 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,
  			 */
  			if (BTRFS_DEV_ALLOCATION_DATA_ONLY == hint)
  				continue;

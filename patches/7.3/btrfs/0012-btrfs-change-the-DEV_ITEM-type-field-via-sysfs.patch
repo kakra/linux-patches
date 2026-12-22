@@ -37,10 +37,10 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 79 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index fdd191b1fecd..d22d563e6ead 100644
+index 103a4a8cb848..fe7573ea4d47 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
-@@ -2100,6 +2100,22 @@ static ssize_t btrfs_devinfo_error_stats_show(struct kobject *kobj,
+@@ -2101,6 +2101,22 @@ static ssize_t btrfs_devinfo_error_stats_show(struct kobject *kobj,
  BTRFS_ATTR(devid, error_stats, btrfs_devinfo_error_stats_show);
  
  #ifdef CONFIG_BTRFS_ALLOCATOR_HINTS
@@ -63,7 +63,7 @@ index fdd191b1fecd..d22d563e6ead 100644
  static ssize_t btrfs_devinfo_type_show(struct kobject *kobj,
  				       struct kobj_attribute *a, char *buf)
  {
-@@ -2108,7 +2124,69 @@ static ssize_t btrfs_devinfo_type_show(struct kobject *kobj,
+@@ -2109,7 +2125,69 @@ static ssize_t btrfs_devinfo_type_show(struct kobject *kobj,
  
  	return scnprintf(buf, PAGE_SIZE, "0x%016llx\n", device->type);
  }

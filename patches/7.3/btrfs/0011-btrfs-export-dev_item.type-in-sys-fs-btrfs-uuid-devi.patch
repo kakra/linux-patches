@@ -11,10 +11,10 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 15 insertions(+)
 
 diff --git a/fs/btrfs/sysfs.c b/fs/btrfs/sysfs.c
-index 39cb01ee441a..fdd191b1fecd 100644
+index 71b1ec6c0643..103a4a8cb848 100644
 --- a/fs/btrfs/sysfs.c
 +++ b/fs/btrfs/sysfs.c
-@@ -2099,6 +2099,18 @@ static ssize_t btrfs_devinfo_error_stats_show(struct kobject *kobj,
+@@ -2100,6 +2100,18 @@ static ssize_t btrfs_devinfo_error_stats_show(struct kobject *kobj,
  }
  BTRFS_ATTR(devid, error_stats, btrfs_devinfo_error_stats_show);
  
@@ -33,7 +33,7 @@ index 39cb01ee441a..fdd191b1fecd 100644
  /*
   * Information about one device.
   *
-@@ -2112,6 +2124,9 @@ static struct attribute *devid_attrs[] = {
+@@ -2113,6 +2125,9 @@ static struct attribute *devid_attrs[] = {
  	BTRFS_ATTR_PTR(devid, replace_target),
  	BTRFS_ATTR_PTR(devid, scrub_speed_max),
  	BTRFS_ATTR_PTR(devid, writeable),

@@ -23,7 +23,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/fs/btrfs/extent_map.c b/fs/btrfs/extent_map.c
-index 6ad7b39ae358..e277eb85df0f 100644
+index 86d9c6f5ff4b..33c8824a192c 100644
 --- a/fs/btrfs/extent_map.c
 +++ b/fs/btrfs/extent_map.c
 @@ -16,7 +16,8 @@ static struct kmem_cache *extent_map_cache;

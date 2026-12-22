@@ -70,7 +70,7 @@ index 0449cac7695e..0d62e8440531 100644
  	  instead of relying on df only.
  
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 85ea9c5d4536..c3ccc3d3ed3b 100644
+index fa39d1b34f14..82b7cc9a4a03 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
 @@ -185,6 +185,21 @@ enum btrfs_raid_types __attribute_const__ btrfs_bg_flags_to_raid_index(u64 flags
@@ -95,7 +95,7 @@ index 85ea9c5d4536..c3ccc3d3ed3b 100644
  const char *btrfs_bg_type_to_raid_name(u64 flags)
  {
  	const int index = btrfs_bg_flags_to_raid_index(flags);
-@@ -5538,13 +5553,20 @@ static int btrfs_add_system_chunk(struct btrfs_fs_info *fs_info,
+@@ -5576,13 +5591,20 @@ static int btrfs_add_system_chunk(struct btrfs_fs_info *fs_info,
  }
  
  /*
@@ -117,7 +117,7 @@ index 85ea9c5d4536..c3ccc3d3ed3b 100644
  	if (di_a->max_avail > di_b->max_avail)
  		return -1;
  	if (di_a->max_avail < di_b->max_avail)
-@@ -5914,16 +5936,97 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,
+@@ -5952,16 +5974,97 @@ static int gather_device_info(struct btrfs_fs_devices *fs_devices,
  		devices_info[ndevs].max_avail = max_avail;
  		devices_info[ndevs].total_avail = total_avail;
  		devices_info[ndevs].dev = device;
@@ -216,7 +216,7 @@ index 85ea9c5d4536..c3ccc3d3ed3b 100644
  }
  
 diff --git a/fs/btrfs/volumes.h b/fs/btrfs/volumes.h
-index 0415d74cad9b..457b502fb1df 100644
+index e516c874f349..a32736684e37 100644
 --- a/fs/btrfs/volumes.h
 +++ b/fs/btrfs/volumes.h
 @@ -605,6 +605,9 @@ struct btrfs_device_info {

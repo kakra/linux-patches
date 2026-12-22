@@ -34,7 +34,7 @@ Signed-off-by: Kai Krakow <kai@kaishome.de>
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index d7600e5fa3d9..bbe994f92d90 100644
+index 3fa57c4165b9..dab1d8a3b5fd 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
 @@ -225,8 +225,8 @@ static void submit_write_bio(struct btrfs_bio_ctrl *bio_ctrl, int ret)

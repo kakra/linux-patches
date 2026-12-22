@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Boris Burkov <boris@bur.io>
+Date: Tue, 15 Sep 2026 10:58:32 -0700
+Subject: [PATCH] btrfs: skip unlocked reflink source flush if the inode has
+ writers
+
+The optimistic unlocked flushing is counter-productive if there is an
+active writer dirtying pages, as it results in doubly writing back any
+pages that get dirtied again before the locked flush. Therefore,
+pessimize it slightly and don't do the unlocked flushing if we have
+outstanding writable file descriptors or memory mappings. Since the
+inode isn't locked, this is only advisory, any new mapping or fd that
+sneaks in after the check but before the locking can still cause extra
+writeback. But it trivially helps quite a bit in simple cases with a
+long open file descriptor or mapping.
+
+I tested this with two similar workloads. One was keeping and fd open
+and doing continuous writes into the src file while cloning it and doing
+lseek on it and the other was slightly meaner, constantly opening and
+closing the fd to try to race this check.
+
+Workload 1 shows a huge regression in write amplification and writers
+and readers who experience userspace wall time stalls of 100ms+ with
+just the pre-flush, but recovers to normal with this check.
+
+Workload 2 is a smaller regression which is mostly helped but not fully
+resolved with this check. So we must weigh this regression against the
+benefit of the unlocked flush in the allegedly more common simpler case.
+
+Workload 1: fd kept open, 60s of clone/write/lseek looping.
+kernel        clones  clone mean s  device MiB/clone  writer stalls  reader stalls
+for-next         564         0.095               119             10             10
+pre-flush (p1)   179         0.338               405             94             93
+skip (p1+p2)     540         0.100               116              9              9
+
+Workload 2: same writer, but closing and reopening the fd around each
+64 MiB write with some random sleeping to encourage racing.
+kernel        clones  clone mean s  device MiB/clone  writer stalls  reader stalls
+for-next         740         0.070                83              9              9
+pre-flush (p1)   255         0.224               246             27             26
+skip (p1+p2)     518         0.107               121             11             11
+
+Reviewed-by: Filipe Manana <fdmanana@suse.com>
+Signed-off-by: Boris Burkov <boris@bur.io>
+Signed-off-by: David Sterba <dsterba@suse.com>
+(cherry picked from commit e0c9d01770ef56792fbb2947128e5f43f7d49c61)
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/reflink.c | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/fs/btrfs/reflink.c b/fs/btrfs/reflink.c
+index d2567ee6e5fa..7d7e304c6924 100644
+--- a/fs/btrfs/reflink.c
++++ b/fs/btrfs/reflink.c
+@@ -964,13 +964,19 @@ loff_t btrfs_remap_file_range(struct file *src_file, loff_t off,
+ 	/*
+ 	 * Optimistically write out the src inode before taking locks.
+ 	 * Consistency is properly ensured by the btrfs_wait_ordered_range()
+-	 * inside btrfs_remap_file_range_prep().
++	 * inside btrfs_remap_file_range_prep(). This optimization causes
++	 * redundant writeback if there is a concurrent writer to the src file
++	 * so try to catch anyone holding the file open for writes and skip
++	 * the optimization in that case.
+ 	 */
+ 	wb_start = ALIGN_DOWN(off, src_inode->root->fs_info->sectorsize);
+ 	wb_len = calc_remap_wb_len(src_inode, off, len, remap_flags);
+-	ret = btrfs_wait_ordered_range(src_inode, wb_start, wb_len);
+-	if (ret < 0)
+-		return ret;
++	if (!inode_is_open_for_write(&src_inode->vfs_inode) &&
++	    !mapping_writably_mapped(src_inode->vfs_inode.i_mapping)) {
++		ret = btrfs_wait_ordered_range(src_inode, wb_start, wb_len);
++		if (ret < 0)
++			return ret;
++	}
+ 
+ 	if (same_inode) {
+ 		btrfs_inode_lock(src_inode, BTRFS_ILOCK_MMAP);
