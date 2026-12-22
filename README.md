@@ -34,7 +34,7 @@ submodules are needed to use them.
 | `bcache` | [`patches/7.3/bcache/`](patches/7.3/bcache/) | `v7.3` or a later 7.3 stable release |
 | `btrfs` | [`patches/7.3/btrfs/`](patches/7.3/btrfs/) | `v7.3.8` or later |
 | `gaming` | [`patches/7.3/gaming/`](patches/7.3/gaming/) | `v7.3.5` or later |
-| `platform` | [`patches/7.3/platform/`](patches/7.3/platform/) | `v7.3.7` or later |
+| `platform` | [`patches/7.3/platform/`](patches/7.3/platform/) | `v7.3.8` or later |
 
 Every series works alone. To combine several, apply them on the newest
 release one of them needs, in the order of this table; the test builds

@@ -11,7 +11,7 @@ was tracked.
 | [`bcache`](patches/7.3/bcache/) | `rebase-7.3/bcache-updates` | `v7.3` | 7 | 2026-12-14 | [#46][pr-46], 2026-11-07 to open |
 | [`btrfs`](patches/7.3/btrfs/) | `rebase-7.3/btrfs-patches` | `v7.3.8` | 30 | 2026-12-22 | [#47][pr-47], 2026-11-07 to open |
 | [`gaming`](patches/7.3/gaming/) | `rebase-7.3/gaming-patches` | `v7.3.5` | 13 | 2026-11-28 | [#49][pr-49], 2026-11-07 to open |
-| [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.7` | 29 | 2026-12-09 | [#48][pr-48], 2026-11-07 to open |
+| [`platform`](patches/7.3/platform/) | `rebase-7.3/platform` | `v7.3.8` | 39 | 2026-12-22 | [#48][pr-48], 2026-11-07 to open |
 
 Base: `base-7.3` at `v7.3.8`, pinned as `base/`.
 
@@ -45,6 +45,18 @@ repository (`tools/ci-build.sh`, GitHub workflow).
   writeback allocated its swapcache folios with `GFP_KERNEL`, so these
   LRU folios landed in unmovable pageblocks or stole movable ones while
   writeback was busiest.
+  Rebased onto 7.3.8 and backported ten commits from 7.4 below it. Seven
+  MGLRU commits by Barry Song (up to `3d4bbd98b369`) separate the
+  generation update from the LRU accounting, batch the `nr_pages`
+  updates and the moves to the second-oldest generation, and handle
+  cold/hot inversion in `inc_min_seq()`. Three commits by Alexandre
+  Ghiti (up to `4fce3f3c696d`) add swap dropbehind: zswap writeback
+  allocates its folio off the LRU and frees it from the swap cache once
+  writeback completes, instead of leaving cold folios for reclaim.
+  The zswap patch now uses `__swap_cache_alloc_folio()`. Its folio is
+  short-lived, but an unmovable allocation can still convert a whole
+  movable pageblock, which outlasts the folio; page cache dropbehind
+  folios are allocated movable as well.
 - `gaming`: cut anew. ZEN INTERACTIVE from `v7.2.15-zen1` with the new
   split lock default, ADIOS 3.3.0r2 and le9uo 1.15 fetched anew from
   upstream (le9uo came from `memory`). Dropped: BORE, the
