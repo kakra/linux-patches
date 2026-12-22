@@ -32,7 +32,7 @@ submodules are needed to use them.
 | Series | Patches | Applies on |
 |---|---|---|
 | `bcache` | [`patches/7.3/bcache/`](patches/7.3/bcache/) | `v7.3` or a later 7.3 stable release |
-| `btrfs` | [`patches/7.3/btrfs/`](patches/7.3/btrfs/) | `v7.3` or later |
+| `btrfs` | [`patches/7.3/btrfs/`](patches/7.3/btrfs/) | `v7.3.8` or later |
 | `gaming` | [`patches/7.3/gaming/`](patches/7.3/gaming/) | `v7.3.5` or later |
 | `platform` | [`patches/7.3/platform/`](patches/7.3/platform/) | `v7.3.7` or later |
 
@@ -87,7 +87,7 @@ series is based on, the exported commit and the pull request.
 On a clone of the kernel:
 
 ```sh
-git checkout -b my-7.3 v7.3
+git checkout -b my-7.3 v7.3.8
 git am /path/to/linux-patches/patches/7.3/btrfs/*.patch
 ```
 
