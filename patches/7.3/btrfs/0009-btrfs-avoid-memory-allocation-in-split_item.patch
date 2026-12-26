@@ -1,0 +1,234 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Qu Wenruo <wqu@suse.com>
+Date: Sat, 5 Dec 2026 10:06:18 +1030
+Subject: [PATCH] btrfs: avoid memory allocation in split_item()
+
+split_item() allocates a temporary buffer, as large as the item being
+split (up to almost a node size), only to rotate the data of the two parts
+of the item.
+
+That allocation has proved to fail more common than one would assume.
+Before commit b2ba99cf6f7b ("btrfs: use kvmalloc() for b-tree
+split_item()"), the allocation can fail due to high order allocation for
+64K node size.
+
+Even after that commit, it can fail due to pending fatal signals, and
+that only got fixed by recent patch "btrfs: add __GFP_NOFAIL to the
+kvmalloc in split_item". But that still relies on __GFP_NOFAIL, which
+can introduce latency spike if memory pressure is high.
+
+Avoid the memory allocation completely by doing a block-by-block
+rotation, so that we only need on 64 bytes on-stack buffers without allocating
+extra memory.
+
+This is a rotation of two adjacent ranges of different sizes, which can be
+done in place by repeatedly swapping two equal-length ranges:
+
+ - If |A| <= |B|, split B into [B1][B2] with |B1| == |A|, swap A and B1,
+   then rotate the remaining [A][B2].
+
+ - If |A| > |B|, split A into [A1][A2] with |A1| == |B|, swap A1 and B,
+   then rotate the remaining [A2][A1].
+
+The new helper memrotate_extent_buffer() will handle such rotation.
+
+Since this is a typical more-IO-for-less-memory trade-off, the runtime is
+affected, but not huge.
+
+The workload is:
+
+- Create a bunch of 64K extents
+  Done by direct IO, with data checksum.
+
+- Punch 64K holes for some of the above 64K extents, in random order
+  This part will trigger split_item(), and use bpftrace to measure the
+  runtime. Two patterns are tested:
+
+  * dense:  1GiB file, a random half of the extents are punched
+            (around 4K split_item() calls, mostly on small items)
+  * sparse: 4GiB file, 1 of every 32 extents is punched
+            (around 2K split_item() calls, mostly on large items)
+
+The unit is micro seconds, average runtime of one split_item() call.
+
+                                 baseline            patched
+dense  x86_64 (4K ps 4K bs)      1.14                2.17
+sparse x86_64 (4K ps 4K bs)      2.23                5.75
+
+dense  arm64 (64K ps 4K bs)      1.86                1.96
+sparse arm64 (64K ps 4K bs)      3.05                3.98
+
+The cost is there, but still not reaching 10us, thus it shouldn't
+really be observable.
+
+Furthermore, considering that the runtime of split_item() is also
+depending on the kvmalloc(), the new method should be more
+deterministic when the system is under high memory pressure.
+
+Thus I still believe the trade-off is acceptable.
+
+Reviewed-by: Filipe Manana <fdmanana@suse.com>
+Signed-off-by: Qu Wenruo <wqu@suse.com>
+Signed-off-by: David Sterba <dsterba@suse.com>
+(cherry picked from commit 1c98fd7775770d13d3e621266730959443bac6c5)
+Signed-off-by: Kai Krakow <kai@kaishome.de>
+---
+ fs/btrfs/ctree.c | 121 ++++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 103 insertions(+), 18 deletions(-)
+
+diff --git a/fs/btrfs/ctree.c b/fs/btrfs/ctree.c
+index 65b6a25adcc7..147365707271 100644
+--- a/fs/btrfs/ctree.c
++++ b/fs/btrfs/ctree.c
+@@ -3918,6 +3918,91 @@ static noinline int setup_leaf_for_split(struct btrfs_trans_handle *trans,
+ 	return ret;
+ }
+ 
++#define MEMSWAP_CHUNK	(64)
++
++static void memswap_extent_buffer(struct extent_buffer *eb,
++				  unsigned long a_offset, unsigned long b_offset,
++				  unsigned long len)
++{
++
++	while (len) {
++		u8 buf[MEMSWAP_CHUNK];
++		const unsigned long cur = min_t(unsigned long, len,
++						MEMSWAP_CHUNK);
++
++		read_extent_buffer(eb, buf, a_offset, cur);
++		memcpy_extent_buffer(eb, a_offset, b_offset, cur);
++		write_extent_buffer(eb, buf, b_offset, cur);
++		a_offset += cur;
++		b_offset += cur;
++		len -= cur;
++	}
++}
++
++/*
++ * memrotate_extent_buffer - swap two adjacent ranges of an extent buffer
++ *
++ * @eb: extent buffer containing both ranges
++ * @offset: offset inside @eb of the first range
++ * @left: length of the first range, A
++ * @right: length of the second range, B, which immediately follows A
++ *
++ * Change the layout of [@offset, @offset + @left + @right) from [A][B] to
++ * [B][A] in place.
++ *
++ * If @left <= @right, split B into [B1][B2] where |B1| == |A|:
++ *
++ *   [ A ][ B1 ][ B2 ]   swap A and B1
++ *   [ B1 ][ A ][ B2 ]   B1 is final, rotate the remaining [A][B2]
++ *
++ * If @left > @right, split A into [A1][A2] where |A1| == |B|:
++ *
++ *   [ A1 ][ A2 ][ B ]   swap A1 and B
++ *   [ B ][ A2 ][ A1 ]   B is final, rotate the remaining [A2][A1]
++ */
++static void memrotate_extent_buffer(struct extent_buffer *eb,
++				    u32 offset, u32 left,
++				    u32 right)
++{
++	/* The whole range must be inside @eb, u64 so the sum can't overflow. */
++	ASSERT((u64)offset + left + right <= eb->len,
++	       "offset=%u left=%u right=%u eb->len=%u",
++	       offset, left, right, eb->len);
++
++	while (left && right) {
++		/*
++		 * Tiny left part optimization. Read out the buffer and memmove()
++		 * the remaining. This has way less extent buffer helpers calls.
++		 */
++		if (left <= MEMSWAP_CHUNK) {
++			u8 buf[MEMSWAP_CHUNK];
++
++			read_extent_buffer(eb, buf, offset, left);
++			memmove_extent_buffer(eb, offset, offset + left, right);
++			write_extent_buffer(eb, buf, offset + right, left);
++			return;
++		}
++		/* The same optimization for tiny right part. */
++		if (right <= MEMSWAP_CHUNK) {
++			u8 buf[MEMSWAP_CHUNK];
++
++			read_extent_buffer(eb, buf, offset + left, right);
++			memmove_extent_buffer(eb, offset + right, offset, left);
++			write_extent_buffer(eb, buf, offset, right);
++			return;
++		}
++		if (left <= right) {
++			memswap_extent_buffer(eb, offset, offset + left, left);
++			offset += left;
++			right -= left;
++		} else {
++			memswap_extent_buffer(eb, offset, offset + left, right);
++			offset += right;
++			left -= right;
++		}
++	}
++}
++
+ static noinline int split_item(struct btrfs_trans_handle *trans,
+ 			       struct btrfs_path *path,
+ 			       const struct btrfs_key *new_key,
+@@ -3925,7 +4010,6 @@ static noinline int split_item(struct btrfs_trans_handle *trans,
+ {
+ 	struct extent_buffer *leaf;
+ 	int orig_slot, slot;
+-	char *buf;
+ 	u32 nritems;
+ 	u32 item_size;
+ 	u32 orig_offset;
+@@ -3943,13 +4027,6 @@ static noinline int split_item(struct btrfs_trans_handle *trans,
+ 	orig_offset = btrfs_item_offset(leaf, path->slots[0]);
+ 	item_size = btrfs_item_size(leaf, path->slots[0]);
+ 
+-	buf = kvmalloc(item_size, GFP_NOFS | __GFP_NOFAIL);
+-	if (!buf)
+-		return -ENOMEM;
+-
+-	read_extent_buffer(leaf, buf, btrfs_item_ptr_offset(leaf,
+-			    path->slots[0]), item_size);
+-
+ 	slot = path->slots[0] + 1;
+ 	nritems = btrfs_header_nritems(leaf);
+ 	if (slot != nritems) {
+@@ -3969,19 +4046,27 @@ static noinline int split_item(struct btrfs_trans_handle *trans,
+ 
+ 	btrfs_set_header_nritems(leaf, nritems + 1);
+ 
+-	/* write the data for the start of the original item */
+-	write_extent_buffer(leaf, buf,
+-			    btrfs_item_ptr_offset(leaf, path->slots[0]),
+-			    split_offset);
+-
+-	/* write the data for the new item */
+-	write_extent_buffer(leaf, buf + split_offset,
+-			    btrfs_item_ptr_offset(leaf, slot),
+-			    item_size - split_offset);
++	/*
++	 * Old leaf, Item X owns both parts:
++	 *
++	 *    |Item X|                       |++++++++|******************|
++	 *       |                           ^
++	 *       '---------------------------'
++	 *
++	 * New leaf, Item X points to part "++", the new Item X + 1 part "**"
++	 *
++	 *    |Item X|Item X + 1|            |******************|++++++++|
++	 *       |         |                 ^                  ^
++	 *       |         '-----------------'                  |
++	 *       '----------------------------------------------'
++	 *
++	 * So we need to rotate the two parts inside the eb.
++	 */
++	memrotate_extent_buffer(leaf, btrfs_item_ptr_offset(leaf, slot),
++				split_offset, item_size - split_offset);
+ 	btrfs_mark_buffer_dirty(trans, leaf);
+ 
+ 	BUG_ON(btrfs_leaf_free_space(leaf) < 0);
+-	kvfree(buf);
+ 	return 0;
+ }
+ 
